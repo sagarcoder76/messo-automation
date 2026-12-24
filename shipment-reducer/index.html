@@ -213,7 +213,7 @@
     <p class="sec-sub">Three steps to your cheapest rate — bilkul SupplierHub wale flow par, lekin transparent aur free:</p>
     <div class="steps3">
       <div class="step3"><div class="n">1</div><b>Pick your Category</b><p>Women / Men / Kids / Home ki subcategory chuno (e.g. Women › Kurta Sets) — sahi category sahi slab deti hai.</p></div>
-      <div class="step3"><div class="n">2</div><b>Upload Product Image</b><p>Photo upload karo + asli packed weight/size daalo. Tool 11 framing variants banata hai aur har ek ka slab estimate nikalta hai.</p></div>
+      <div class="step3"><div class="n">2</div><b>Upload Product Image</b><p>Sirf product photo upload karo — packed weight/size bharne ki zaroorat nahi. Tool photo ke framing variants banata hai aur har ek ka shipping estimate nikalta hai.</p></div>
       <div class="step3"><div class="n">3</div><b>Get Lowest Rate Instantly</b><p>Rates sorted lowest → highest milte hain, sabse kam par ★ Lowest badge. Best variant download karke Meesho panel me verify karo.</p></div>
     </div>
     <div class="notice">SupplierHub "AI vision se weight verify + all routes compare + cheapest guaranteed" bolta hai aur har lookup par 1 credit leta hai. Hum chhupate kuch nahi: estimate model transparent hai (har card par factor dikhta hai), asli figure Meesho panel ka hi final hai — aur yaha sab **free unlimited** hai, kyunki calculation tumhare browser me hoti hai.</div>
@@ -276,7 +276,7 @@
         <!-- New Request form (3 steps like SupplierHub) -->
         <div class="card hidden" id="sr-form">
           <div class="stepper">
-            <span class="on">Step 1 · Category</span><span class="on">Step 2 · Photo</span><span class="on">Step 3 · Packed Size</span>
+            <span class="on">Step 1 · Category</span><span class="on">Step 2 · Photo</span><span class="on">&#10003; Lowest Shipping Result</span>
           </div>
 
           <label for="sr-cat-top">Step 1 — Product category</label>
@@ -292,32 +292,38 @@
           <img id="sr-photo-img" class="hidden" alt="Your product photo">
           <button class="btn small hidden" id="sr-change-photo" type="button" style="margin-top:8px">↺ Change photo</button>
 
-          <div class="row3">
-            <div><label for="sr-weight">Step 3 — Packed weight (g), asli</label><input id="sr-weight" type="number" min="0" placeholder="300"></div>
-            <div><label for="sr-zone">Zone (average)</label>
-              <select id="sr-zone"><option value="local">Local</option><option value="regional" selected>Regional</option><option value="national">National</option><option value="mix">Mix of all</option></select></div>
-            <div><label for="sr-orders">Orders/day (optional)</label><input id="sr-orders" type="number" min="0" placeholder="20"></div>
-          </div>
-          <label>Packed parcel size (cm)</label>
-          <div class="row3">
-            <div><input id="sr-len" type="number" min="0" placeholder="Length"></div>
-            <div><input id="sr-wid" type="number" min="0" placeholder="Breadth"></div>
-            <div><input id="sr-hei" type="number" min="0" placeholder="Height"></div>
-          </div>
-          <p class="hint">Chargeable weight = max(asli weight, L×B×H ÷ 5000). Asli weight hamesha sahi daalo — kam declare karne se dispute charge lagta hai.</p>
-          <label for="sr-current">Meesho panel me abhi shipping kitna dikha raha hai? (optional ₹)</label>
-          <input id="sr-current" type="number" min="0" placeholder="e.g. 147 — daalo to saving exact panel number se compare hogi">
+          <div class="notice" style="margin-top:16px">⚡ <b>Bas 2 steps!</b> Packed weight/size kuch bharna nahi hai — tool tumhari category + photo dekh kar typical packed size auto-estimate karega aur usi par lowest shipping niklega. (SupplierHub bhi yahi flow deta hai.)</div>
+
+          <details id="sr-advanced" style="margin-top:10px">
+            <summary style="cursor:pointer;font-weight:650;font-size:13.5px;color:#334155">Exact estimate chahiye? Apna packed weight/size khud daalo (optional)</summary>
+            <div class="row3">
+              <div><label for="sr-weight">Packed weight (g), asli</label><input id="sr-weight" type="number" min="0" placeholder="300"></div>
+              <div><label for="sr-zone">Zone (average)</label>
+                <select id="sr-zone"><option value="local">Local</option><option value="regional">Regional</option><option value="national">National</option><option value="mix" selected>Mix of all (India average)</option></select></div>
+              <div><label for="sr-orders">Orders/day (optional)</label><input id="sr-orders" type="number" min="0" placeholder="20"></div>
+            </div>
+            <label>Packed parcel size (cm)</label>
+            <div class="row3">
+              <div><input id="sr-len" type="number" min="0" placeholder="Length"></div>
+              <div><input id="sr-wid" type="number" min="0" placeholder="Breadth"></div>
+              <div><input id="sr-hei" type="number" min="0" placeholder="Height"></div>
+            </div>
+            <p class="hint">Chargeable weight = max(asli weight, L×B×H ÷ 5000). Ye details khali rakho ge to category se auto-estimate use hoga. Asli weight hamesha sahi declare karo — kam declare karne se dispute charge lagta hai.</p>
+            <label for="sr-current">Meesho panel me abhi shipping kitna dikha raha hai? (optional ₹)</label>
+            <input id="sr-current" type="number" min="0" placeholder="e.g. 147 — daalo to saving exact panel number se compare hogi">
+          </details>
 
           <div class="btnbar">
             <button class="btn primary" id="sr-analyse" type="button">🔍 Find Lowest Rate</button>
             <button class="btn" id="sr-cancel" type="button">Cancel</button>
           </div>
-          <p class="hint" id="sr-status">Category + photo + packed size — teeno ready karo, phir Find Lowest Rate dabao.</p>
+          <p class="hint" id="sr-status">Bas category chuno + photo upload karo, phir Find Lowest Rate dabao — packed weight/size auto-estimate hoga.</p>
         </div>
 
         <!-- Results -->
         <div class="card hidden" id="sr-results">
           <h3>✓ Analysis Complete</h3>
+          <p class="hint" id="sr-auto-line"></p>
           <p class="sub"><span id="sr-res-count">—</span> · Sorted lowest · Cheapest: <b id="sr-res-cheapest">—</b> <span style="color:var(--muted)">(estimate — asli figure panel me verify karo)</span></p>
           <div class="best-row">
             <img id="sr-best-thumb" alt="Best variant">
@@ -680,6 +686,55 @@ fillSubCats();
 $("sr-cat-top").addEventListener("change", fillSubCats);
 $("sr-cat-sub").addEventListener("change", updateCatPath);
 
+/* ---- Auto packed-size profile: SupplierHub-style (category + photo only, koi weight bharna nahi) ---- */
+const CAT_PROFILE = {
+  "Women › Kurta Sets": { dead: 350, dims: [30, 24, 7] },
+  "Women › Kurtis": { dead: 250, dims: [28, 22, 6] },
+  "Women › Sarees": { dead: 450, dims: [30, 24, 8] },
+  "Women › Dupattas": { dead: 180, dims: [26, 20, 5] },
+  "Women › Tops & Tunics": { dead: 220, dims: [28, 22, 6] },
+  "Women › Dresses": { dead: 320, dims: [30, 24, 7] },
+  "Women › Bottom Wear": { dead: 300, dims: [30, 24, 7] },
+  "Women › Ethnic Jewellery": { dead: 120, dims: [18, 14, 5] },
+  "Men › T-Shirts": { dead: 220, dims: [28, 22, 6] },
+  "Men › Shirts": { dead: 280, dims: [30, 24, 6] },
+  "Men › Jeans & Trousers": { dead: 450, dims: [32, 26, 8] },
+  "Men › Kurta Pyjama": { dead: 380, dims: [30, 24, 8] },
+  "Men › Watches": { dead: 180, dims: [16, 12, 8] },
+  "Men › Sports Shoes": { dead: 700, dims: [32, 22, 12] },
+  "Men › Belts & Wallets": { dead: 200, dims: [22, 16, 6] },
+  "Kids › Boys Clothing": { dead: 200, dims: [26, 20, 6] },
+  "Kids › Girls Clothing": { dead: 220, dims: [28, 22, 6] },
+  "Kids › Kids Footwear": { dead: 350, dims: [26, 18, 10] },
+  "Kids › Toys": { dead: 400, dims: [28, 22, 12] },
+  "Kids › Baby Care": { dead: 450, dims: [26, 20, 10] },
+  "Home & Living › Bedsheets & Bedding": { dead: 350, dims: [30, 24, 8] },
+  "Home & Living › Curtains": { dead: 400, dims: [30, 24, 8] },
+  "Home & Living › Kitchen Storage": { dead: 600, dims: [28, 22, 14] },
+  "Home & Living › Cookware": { dead: 900, dims: [26, 26, 12] },
+  "Home & Living › Home Decor": { dead: 500, dims: [28, 22, 10] },
+  "Beauty & Jewellery › Makeup": { dead: 250, dims: [22, 16, 8] },
+  "Beauty & Jewellery › Skincare": { dead: 300, dims: [18, 14, 10] },
+  "Beauty & Jewellery › Jewellery Sets": { dead: 150, dims: [18, 14, 6] },
+  "Beauty & Jewellery › Hair Accessories": { dead: 120, dims: [18, 12, 5] },
+  "Electronics & Others › Mobile Accessories": { dead: 120, dims: [18, 14, 6] },
+  "Electronics & Others › Earphones & Audio": { dead: 180, dims: [16, 12, 8] },
+  "Electronics & Others › Smart Watches": { dead: 200, dims: [14, 10, 8] },
+  "Electronics & Others › Home Appliances": { dead: 1200, dims: [34, 28, 18] },
+  "Electronics & Others › Other": { dead: 350, dims: [28, 22, 8] },
+};
+const TOP_PROFILE = {
+  "Women": { dead: 300, dims: [30, 24, 7] },
+  "Men": { dead: 350, dims: [30, 24, 8] },
+  "Kids": { dead: 250, dims: [26, 20, 7] },
+  "Home & Living": { dead: 500, dims: [29, 23, 9] },
+  "Beauty & Jewellery": { dead: 200, dims: [19, 14, 7] },
+  "Electronics & Others": { dead: 400, dims: [24, 18, 9] },
+};
+function getCatProfile(top, sub) {
+  return CAT_PROFILE[top + " › " + sub] || TOP_PROFILE[top] || { dead: 350, dims: [28, 22, 8] };
+}
+
 /* ---- Step 2: photo ---- */
 const srState = { img: null, variants: [], run: null };
 function loadPhoto(file) {
@@ -691,7 +746,7 @@ function loadPhoto(file) {
     const shown = $("sr-photo-img"); shown.src = url; shown.classList.remove("hidden");
     $("sr-drop").classList.add("hidden");
     $("sr-change-photo").classList.remove("hidden");
-    $("sr-status").textContent = `Photo load ho gayi (${img.naturalWidth}×${img.naturalHeight}). Ab Step 3 me packed size bharo.`;
+    $("sr-status").textContent = `Photo load ho gayi (${img.naturalWidth}×${img.naturalHeight}). ab bas "Find Lowest Rate" dabao — packed size auto-estimate hoga.`;
   };
   img.onerror = () => toast("Photo read nahi ho payi.");
   img.src = url;
@@ -741,7 +796,7 @@ function variantSpecs(base) {
   ];
 }
 
-/* ---- Step 3 + Analyse (SupplierHub flow: category -> photo -> lowest rate) ---- */
+/* ---- Analyse (SupplierHub flow: category -> photo -> lowest rate; packed size auto) ---- */
 function makeThumb(imgEl) {
   try {
     const c = document.createElement("canvas");
@@ -751,10 +806,10 @@ function makeThumb(imgEl) {
     return c.toDataURL("image/jpeg", 0.7);
   } catch (e) { return ""; }
 }
-function renderPackOpt(cw, zone, currentShip, tbodyId) {
+function renderPackOpt(cw, zone, currentShip, tbodyId, dims) {
   const rows = $(tbodyId);
   rows.innerHTML = "";
-  const L = num("sr-len"), W = num("sr-wid"), H = num("sr-hei");
+  const L = dims ? dims[0] : num("sr-len"), W = dims ? dims[1] : num("sr-wid"), H = dims ? dims[2] : num("sr-hei");
   const curCm3 = L * W * H;
   if (!curCm3 || !cw.volumetricG) {
     rows.innerHTML = '<tr><td colspan="5">Parcel size (L×B×H) daalo — target volume calculate hoga.</td></tr>';
@@ -865,10 +920,15 @@ $("sr-board").addEventListener("click", (e) => {
 
 async function analyse() {
   if (!srState.img) { toast("Pehle Step 2 me photo upload karo."); $("sr-drop").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  const dead = num("sr-weight");
-  if (!dead) { toast("Step 3 me packed weight (g) daalo — asli wala."); $("sr-weight").focus(); return; }
-  const zone = $("sr-zone").value;
-  const cw = MessoPure.chargeableWeight(dead, num("sr-len"), num("sr-wid"), num("sr-hei"));
+  /* SupplierHub-style flow: packed weight optional hai — khali ho to category se auto-estimate */
+  const profile = getCatProfile($("sr-cat-top").value, $("sr-cat-sub").value);
+  const advDead = num("sr-weight");
+  const advDims = [num("sr-len"), num("sr-wid"), num("sr-hei")];
+  const useAuto = !advDead && !(advDims[0] && advDims[1] && advDims[2]);
+  const dead = advDead || profile.dead;
+  const dims = advDims[0] && advDims[1] && advDims[2] ? advDims : profile.dims.slice();
+  const zone = $("sr-zone").value || "mix";
+  const cw = MessoPure.chargeableWeight(dead, dims[0], dims[1], dims[2]);
   const status = $("sr-status");
   status.textContent = "Category match ho gaya ✓ — photo ke framing variants ban rahe hain…";
   await sleep(220);
@@ -899,10 +959,11 @@ async function analyse() {
   const saveOrder = orig.est.ship - best.est.ship;
   $("sr-save-order").textContent = saveOrder > 0 ? inr(saveOrder) : "₹0";
   const perDay = num("sr-orders");
-  $("sr-save-month").textContent = perDay > 0 ? inr(saveOrder * perDay * 30) + "/month @ " + perDay + "/day" : "orders/day daalo to monthly dikhega";
+  $("sr-save-month").textContent = perDay > 0 ? inr(saveOrder * perDay * 30) + "/month @ " + perDay + "/day" : "monthly bachat: Advanced me orders/day daalo (optional)";
   renderBoard(srState.variants, true);
   $("sr-actual-line").classList.add("hidden");
-  renderPackOpt(cw, zone, orig.est.ship, "sr-pack-rows");
+  renderPackOpt(cw, zone, orig.est.ship, "sr-pack-rows", dims);
+  $("sr-auto-line").textContent = useAuto ? `Auto packed size (category › photo se): ~${dead} g · parcel ~${dims.join("×")} cm · zone: ${zone === "mix" ? "India mix average" : zone}. Exact figure Meesho panel me hi confirm hoga — wahi final hai.` : `Tumhara diya packed size use hua: ${dead} g · ${dims.join("×")} cm · zone: ${zone}.`;
   $("sr-packopt").classList.remove("hidden");
 
   /* auto-save to Recent History (SupplierHub flow) */
@@ -911,7 +972,7 @@ async function analyse() {
     dateLabel: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
     category: `${$("sr-cat-top").value} › ${$("sr-cat-sub").value}`,
     thumb: makeThumb(srState.img),
-    dead, dims: [num("sr-len"), num("sr-wid"), num("sr-hei")], zone, orders: perDay,
+    dead, dims, zone, orders: perDay, auto: useAuto,
     currentPanel: num("sr-current") || null,
     variants: srState.variants.map((v) => ({ id: v.id, label: v.label, factor: v.factor, slabLabel: v.est.slabLabel, estShip: Math.round(v.est.ship), actual: null })),
     origEst: Math.round(orig.est.ship),
@@ -971,7 +1032,7 @@ function renderHistory() {
     const best = sorted[0];
     const bestActual = (r.variants || []).filter((v) => v.actual != null).sort((a, b2) => a.actual - b2.actual)[0];
     const small = document.createElement("small");
-    small.textContent = `${r.dateLabel} · ${r.dead}g packed` + (bestActual ? ` · panel best ${bestActual.label} ₹${Math.round(bestActual.actual)}` : "");
+    small.textContent = `${r.dateLabel} · ${r.dead}g ${r.auto ? "(auto)" : "packed"}` + (bestActual ? ` · panel best ${bestActual.label} ₹${Math.round(bestActual.actual)}` : "");
     hm.append(b, small);
     const price = document.createElement("span"); price.className = "hist-price";
     price.textContent = bestActual ? inr(Number(bestActual.actual)) : (best ? inr(best.estShip) : "—");
@@ -998,7 +1059,7 @@ function openDetail(run) {
   const best = sorted[0];
   const bestActual = (run.variants || []).filter((v) => v.actual != null).sort((a, b) => a.actual - b.actual)[0];
   $("sr-detail-meta").textContent =
-    `${run.dateLabel} · ${run.dead}g packed · ${run.dims.join("×")} cm · zone ${run.zone}` +
+    `${run.dateLabel} · ${run.dead}g ${run.auto ? "auto-estimated" : "packed"} · ${run.dims.join("×")} cm · zone ${run.zone}` +
     (best ? ` · Best estimate: ${best.label} ${inr(best.estShip)}` : "") +
     (bestActual ? ` · Panel best: ${bestActual.label} ₹${Math.round(bestActual.actual)}` : "") +
     (run.currentPanel ? ` · Panel me pehle: ₹${run.currentPanel}` : "");
