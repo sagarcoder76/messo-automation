@@ -20,6 +20,7 @@ from those 4 products, in simple language) — then use the two tools below.
 | [`extension/test-page/`](extension/test-page/) | Mock Meesho-like form to test safely (see its README for the localhost step) |
 | [`web/index.html`](web/index.html) | Redirect to the combined dashboard (single source of truth inside the extension — one install, one UI) |
 | [`index.html`](index.html) | Public landing **website** (GitHub Pages-ready): features, how-it-works, comparison, install steps & FAQ — links into the dashboard |
+| [`shipment-reducer/`](shipment-reducer/) | **Shipment Reducer** — nayi standalone website (SupplierHub Shipment Analyser jaisa complete flow: 3-step category→photo→lowest-rate, sidebar tools, Recent History, Multi-Listing, Insights) lekin better: no credits/login, 11-variant sorted leaderboard, packing optimizer, panel-verification log |
 | [`price-drop.html`](price-drop.html) | **Price Drop Tool page**: SupplierHub-style lowest-shipping finder, better: 11 sorted variants incl. extreme zoom-out, packing optimizer (slab-wise target volume), panel-verification log with saved runs, no credits/login + selling-price-drop checker with break-even (estimates labelled; real figure verified in panel via extension) |
 
 ## Quick start — combined dashboard (one tool)
