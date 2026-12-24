@@ -15,6 +15,7 @@ from those 4 products, in simple language) — then use the two tools below.
 
 | Path | What it is |
 |---|---|
+| [`docs/SHIPMENT-OPTIMISER-RESEARCH.md`](docs/SHIPMENT-OPTIMISER-RESEARCH.md) | Shipment Optimiser deep-dive: SupplierHub ka complete working (screenshot decode + public pages), 6+ free tools ki working check, reality check (panel figure vs courier slab), aur **humara banane ka step-by-step process** |
 | [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md) | Competitor breakdown: the photo→shipping trick, capture/autofill mechanism, side-by-side table, risks |
 | [`extension/`](extension/) | Chrome Extension (Manifest V3) — **combined dashboard** (`extension/dashboard.html`: listing, photo studio, shipping & profit, bulk templates, lens research) + sidebar on `supplier.meesho.com`: **Capture** form → template, **Autofill** next catalog, **Least-Price Image Tester**; Lens card on `meesho.com` product pages |
 | [`extension/test-page/`](extension/test-page/) | Mock Meesho-like form to test safely (see its README for the localhost step) |
