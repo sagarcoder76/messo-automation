@@ -78,6 +78,16 @@
   .stp p{color:var(--muted);margin:5px 0 0;font-size:13.5px}
   .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--dark);color:#fff;border-radius:12px;padding:12px 18px;font:600 13px system-ui;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:all .25s ease;z-index:99;max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0);opacity:1}
+  .slabtable{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .slabtable th,.slabtable td{border:1px solid var(--line);padding:7px 8px;text-align:left}
+  .slabtable th{background:#f8fafc}
+  .pd-actual-row{display:flex;gap:6px;margin-top:7px}
+  .pd-actual-row input{padding:7px 8px;font-size:12.5px}
+  .pd-actual-row .btn{flex:none}
+  .pd-history-list{list-style:none;padding:0;margin-top:12px;display:grid;gap:8px}
+  .pd-history-list li{border:1px solid var(--line);border-radius:12px;padding:10px 13px;display:flex;gap:10px;align-items:center;background:#fcfdfe}
+  .pd-history-list li b{font-size:13px;display:block}
+  .pd-history-list li small{color:var(--muted);font-size:12px}
   footer{border-top:1px solid var(--line);padding:24px 0 32px;color:var(--muted);font-size:13px;margin-top:8px}
   .foot-in{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
 </style>
@@ -113,7 +123,7 @@
   <!-- ============ MODE 1: PHOTO -> LOWEST SHIPPING ESTIMATE ============ -->
   <section class="card">
     <span class="step-tag">MODE 1 · SHIPPING PRICE DROP</span>
-    <h2>Photo se sabse kam shipping wala version dhundo</h2>
+    <h2>Photo se sabse kam shipping wala version dhundo — SupplierHub se better</h2>
     <p class="sub">SupplierHub/SnapSeller style flow: category + photo + asli packed size. Tool har variant ka estimated slab nikalta hai. Sabse kam wala download karke Meesho panel me extension tester se <b>asli figure verify</b> karna.</p>
 
     <div class="cols">
@@ -167,11 +177,39 @@
           <div class="kv"><span>Panel me abhi (tumne bataya)</span><b id="pd-r-current">—</b></div>
           <div id="pd-verdict-note"></div>
         </div>
+        <div id="pd-packopt" class="hidden">
+          <h3 style="margin:18px 0 4px;color:var(--dark)">📦 Packing Optimizer — asal me slab kam karo</h3>
+          <p class="hint" style="margin-bottom:4px">Photo wala estimate ek andaaz hai; parcel ka asal size ghataoge to courier ka slab <b>hamesha</b> kam hoga. Neeche har neeche wale slab ke liye target max volume hai (volumetric = L×B×H ÷ 5 gram me).</p>
+          <div style="overflow-x:auto"><table class="slabtable"><thead><tr><th>Target slab</th><th>Max parcel volume</th><th>Volume kitna kam</th><th>Est. shipping</th><th>Saving</th></tr></thead><tbody id="pd-pack-rows"></tbody></table></div>
+        </div>
         <div class="variants" id="pd-variants"></div>
+        <div id="pd-logger" class="hidden">
+          <h3 style="margin:18px 0 4px;color:var(--dark)">🧾 Panel verification log — asli Meesho figure bharo</h3>
+          <p class="hint">Har variant ko Meesho panel me test karke jo shipping dikhe, usi card me <b>"Panel ₹"</b> bhar kar <b>Record</b> dabao. Sabse kam <b>asli</b> wala hi final rakho — estimate se zyada panel ka number maano.</p>
+          <div id="pd-actual-summary" class="verdict v-safe hidden"></div>
+          <div class="btnbar"><button class="btn" id="pd-save-run" type="button">💾 Save this test run</button></div>
+          <ul class="pd-history-list" id="pd-history"></ul>
+          <p class="hint" id="pd-history-empty">Koi saved test run nahi hai abhi. Har run save karne se pata chalta hai kis category/photo par asal saving kitni milti hai.</p>
+        </div>
       </div>
     </div>
 
     <div class="notice"><b>⚠️ Estimate model:</b> compact/clean framing ko chhota perceived size mana gaya hai (factor per variant card par dikhta hai), phir slab × zone se andaaz lagaya gaya hai. Meesho ka asli algorithm published nahi hai — isiliye final number panel me <b>extension ke Least-Price Image Tester</b> se hi confirm hoga. Weight kabhi kam declare mat karo; asli packed weight hi daalo.</div>
+  </section>
+
+  <section class="card">
+    <span class="step-tag">KYUN YE BETTER HAI</span>
+    <h2>SupplierHub jaisa — lekin har cheez me aage</h2>
+    <p class="sub">SupplierHub ka core flow (category → photo → lowest shipping) humne liya, phir uski kamiyan fix ki:</p>
+    <div style="overflow-x:auto"><table class="slabtable">
+      <tr><th style="width:26%">Cheez</th><th style="width:37%">SupplierHub</th><th>Yaha (Messo Automation)</th></tr>
+      <tr><td><b>Charge</b></td><td>1 credit per lookup (5 free, phir khatm)</td><td><b>Unlimited free</b>, login hi nahi</td></tr>
+      <tr><td><b>Result</b></td><td>Ek "lowest" number, black-box AI claim</td><td><b>Poora leaderboard</b> sorted lowest → highest, har variant download/ZIP</td></tr>
+      <tr><td><b>Bharosa</b></td><td>"AI weight verify karta hai" — dikhaya nahi jata</td><td><b>Transparent estimate model</b> (factor card par) + Meesho panel se khud verify + asli figure ka log</td></tr>
+      <tr><td><b>Packing help</b></td><td>Nahi</td><td><b>Packing Optimizer</b>: slab-wise target volume + kitna % kam karna hai</td></tr>
+      <tr><td><b>History</b></td><td>Nahi</td><td>Har test run save — kis photo par asal me kitni saving mili, data tumhare paas</td></tr>
+    </table></div>
+    <div class="notice"><b>"Zyada se zyada kam" ka matlab:</b> extreme zoom-out variants estimate ko aur neeche le jate hain, lekin photo bahut chhoti dikhne lage to click/QC risk badhta hai. Isiliye final faisla hamesha <b>panel ke asli figure + photo ki dikhaav</b> par lo — jo variant panel me sabse kam aaye aur saaf bhi dikhe, wahi rakho.</div>
   </section>
 
   <!-- ============ MODE 2: SELLING PRICE DROP CHECKER ============ -->
@@ -350,8 +388,9 @@ function saveBlob(blob, name) {
 
 /* ---- Mode 1: photo variants + shipping estimate ---- */
 const FACTORS = {
-  "original": 1.0, "tight-crop": 0.82, "pad-white-32": 0.9, "pad-white-64": 0.78,
-  "square-1x1": 0.88, "grey-pad-32": 0.92,
+  "original": 1.0, "tight-crop": 0.82, "crop-15": 0.78, "pad-white-32": 0.9, "pad-white-64": 0.78,
+  "pad-white-128": 0.68, "zoom-out-50": 0.6, "square-1x1": 0.88, "square-pad-96": 0.72,
+  "grey-pad-32": 0.92, "portrait-pad": 0.74,
 };
 const state = { img: null, variants: [], bestShip: null };
 
@@ -405,6 +444,11 @@ function variantSpecs(base) {
     { id: "pad-white-64", label: "White pad 64", make: () => padCanvas(base, 64, "#ffffff") },
     { id: "square-1x1", label: "Square 1:1", make: () => { const s = Math.max(W, H); const c = document.createElement("canvas"); c.width = s; c.height = s; const x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, s, s); containInto(x, base, 0, 0, s, s); return c; } },
     { id: "grey-pad-32", label: "Grey pad 32", make: () => padCanvas(base, 32, "#eef1f4") },
+    { id: "crop-15", label: "Tight crop 15%", make: () => { const c = document.createElement("canvas"); c.width = Math.round(W * 0.7); c.height = Math.round(H * 0.7); c.getContext("2d").drawImage(base, -W * 0.15, -H * 0.15, W, H); return c; } },
+    { id: "pad-white-128", label: "White pad 128", make: () => padCanvas(base, 128, "#ffffff") },
+    { id: "zoom-out-50", label: "Zoom-out 50% (sabse chhota)", make: () => padCanvas(base, Math.round(Math.max(W, H) * 0.5), "#ffffff") },
+    { id: "square-pad-96", label: "Square + pad 96", make: () => { const s = Math.max(W, H) + 192; const c = document.createElement("canvas"); c.width = s; c.height = s; const x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, s, s); containInto(x, base, 96, 96, s - 192, s - 192); return c; } },
+    { id: "portrait-pad", label: "Portrait 4:5 + pad", make: () => { const tw = Math.round(Math.max(W, H * 0.8)) + 96, th = Math.round(tw / 0.8); const c = document.createElement("canvas"); c.width = tw; c.height = th; const x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, tw, th); containInto(x, base, 48, 48, tw - 96, th - 96); return c; } },
   ];
 }
 
@@ -425,6 +469,7 @@ async function generatePriceDrop() {
     const est = MessoPure.estimateForFactor(cw.dead, cw.volumetricG, FACTORS[spec.id], zone);
     state.variants.push({ ...spec, blob, url: URL.createObjectURL(blob), est, factor: FACTORS[spec.id] });
   }
+  state.variants.sort((a, b) => a.est.ship - b.est.ship || a.factor - b.factor); // leaderboard: lowest estimate first, like SupplierHub results
   const best = state.variants.reduce((a, b) => (b.est.ship < a.est.ship || (b.est.ship === a.est.ship && b.factor < a.factor) ? b : a), state.variants[0]);
   const orig = state.variants.find((v) => v.id === "original");
   state.bestShip = best ? best.est.ship : null;
@@ -476,13 +521,24 @@ async function generatePriceDrop() {
     const ship = document.createElement("div"); ship.className = "ship"; ship.textContent = "Est. shipping: " + inr(v.est.ship);
     const dl = document.createElement("button"); dl.className = "btn"; dl.textContent = "⬇ Download";
     dl.addEventListener("click", () => saveBlob(v.blob, `messo-${v.id}.jpg`));
-    vm.append(b, small, ship, dl);
+    const actRow = document.createElement("div"); actRow.className = "pd-actual-row";
+    const actIn = document.createElement("input");
+    actIn.type = "number"; actIn.min = "0"; actIn.placeholder = "Panel ₹ (asli)";
+    actIn.dataset.actualFor = v.id;
+    if (v.actual != null) actIn.value = v.actual;
+    const recBtn = document.createElement("button");
+    recBtn.className = "btn small"; recBtn.textContent = "Record"; recBtn.dataset.recordFor = v.id;
+    actRow.append(actIn, recBtn);
+    vm.append(b, small, ship, actRow, dl);
     card.append(img, vm);
     grid.appendChild(card);
   });
 
-  $("pd-status").textContent = `${state.variants.length} variants ready. Best estimate: "${best.label}" ${inr(best.est.ship)} — panel me extension se verify karo.`;
+  $("pd-status").textContent = `${state.variants.length} variants ready (lowest estimate pehle). Best estimate: "${best.label}" ${inr(best.est.ship)} — panel me extension se verify karo.`;
   /* carry original-photo shipping into Mode 2 as the conservative default */
+  $("pd-logger").classList.remove("hidden");
+  $("pd-actual-summary").classList.add("hidden");
+  renderPackOpt(cw, zone, orig.est.ship);
   $("sp-ship").value = Math.round(orig.est.ship);
   renderSellDrop();
   toast("Price-drop variants ready 💸");
@@ -497,6 +553,116 @@ $("pd-zip").addEventListener("click", async () => {
   saveBlob(new Blob([zip], { type: "application/zip" }), "messo-price-drop-variants.zip");
   toast("ZIP download ho gaya — panel me tester se test karo.");
 });
+
+/* ---- Packing optimizer: target volume per lower slab (real saving lever) ---- */
+function renderPackOpt(cw, zone, currentShip) {
+  const box = $("pd-packopt"), rows = $("pd-pack-rows");
+  rows.innerHTML = "";
+  const L = num("pd-len"), W = num("pd-wid"), H = num("pd-hei");
+  const curCm3 = L * W * H;
+  box.classList.remove("hidden");
+  if (!curCm3 || !cw.volumetricG) {
+    rows.innerHTML = '<tr><td colspan="5">Parcel size (L×B×H) daalo — har slab ke liye target volume yaha calculate hoga.</td></tr>';
+    return;
+  }
+  const curIdx = MessoPure.slabIndexFor(cw.chargeableG);
+  let any = false;
+  MessoPure.SLABS.forEach((slab, i) => {
+    if (i >= curIdx) return;
+    any = true;
+    const feasible = cw.dead <= slab.max;
+    const targetCm3 = slab.max * 5; /* volG = cm3/5, so cm3 = gram x 5 */
+    const ship = MessoPure.slabMid(slab, zone);
+    const saving = currentShip - ship;
+    const cells = [
+      slab.label,
+      feasible ? targetCm3.toLocaleString("en-IN") + " cm³" : "—",
+      feasible ? (curCm3 > targetCm3 ? Math.round((1 - targetCm3 / curCm3) * 100) + "% kam karo" : "Already ≤ target") : "Dead weight (" + cw.dead + "g) hi upar hai — impossible",
+      "₹" + Math.round(ship),
+      feasible && saving > 0 ? "₹" + Math.round(saving) + "/order" : "—",
+    ];
+    const tr = document.createElement("tr");
+    cells.forEach((c, j) => {
+      const td = document.createElement("td"); td.textContent = c;
+      if (j === 4 && feasible && saving > 0) td.className = "save-green";
+      tr.appendChild(td);
+    });
+    rows.appendChild(tr);
+  });
+  if (!any) rows.innerHTML = '<tr><td colspan="5">Tum pehle se sabse chhote slab me ho — is se kam shipping slab hota hi nahi. 🎉</td></tr>';
+}
+
+/* ---- Panel verification log: record asli figures, save runs ---- */
+function updateActualSummary() {
+  const box = $("pd-actual-summary");
+  const recorded = state.variants.filter((v) => v.actual != null);
+  if (!recorded.length) { box.classList.add("hidden"); return; }
+  const bestA = recorded.reduce((a, b) => (b.actual < a.actual ? b : a));
+  const orig = state.variants.find((v) => v.id === "original");
+  box.classList.remove("hidden");
+  box.className = "verdict v-safe";
+  let txt = `Panel asli best: "${bestA.label}" ₹${Math.round(bestA.actual)} (estimate tha ₹${Math.round(bestA.est.ship)}).`;
+  if (orig && orig.actual != null) txt += ` Original ke asli ₹${Math.round(orig.actual)} se asal saving: ₹${Math.round(orig.actual - bestA.actual)}/order.`;
+  else if (orig) txt += ` Original ka panel figure bharo to asal saving exact dikhegi (estimate ₹${Math.round(orig.est.ship)}).`;
+  box.textContent = txt;
+}
+$("pd-variants").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-record-for]");
+  if (!btn) return;
+  const id = btn.dataset.recordFor;
+  const inp = document.querySelector('input[data-actual-for="' + id + '"]');
+  const val = parseFloat(inp && inp.value);
+  const v = state.variants.find((x) => x.id === id);
+  if (!v || isNaN(val)) { toast("Pehle card me Panel ₹ bharo."); return; }
+  v.actual = val;
+  updateActualSummary();
+  toast(`"${v.label}" panel figure save: ₹${Math.round(val)}`);
+});
+const RUN_KEY = "messo_pd_runs_v1";
+function loadRuns() { try { return JSON.parse(localStorage.getItem(RUN_KEY) || "[]"); } catch (e) { return []; } }
+function renderHistory() {
+  const runs = loadRuns();
+  const ul = $("pd-history");
+  ul.innerHTML = "";
+  $("pd-history-empty").style.display = runs.length ? "none" : "";
+  runs.forEach((r, idx) => {
+    const li = document.createElement("li");
+    const mid = document.createElement("div"); mid.style.flex = "1"; mid.style.minWidth = "0";
+    const b = document.createElement("b"); b.textContent = `${r.date} · ${r.category} · ${r.dead}g packed`;
+    const small = document.createElement("small");
+    const withActual = (r.variants || []).filter((v) => v.actual != null).sort((a, b2) => a.actual - b2.actual);
+    const bestE = [...(r.variants || [])].sort((a, b2) => a.estShip - b2.estShip)[0];
+    small.textContent = withActual.length
+      ? `Panel best: ${withActual[0].label} ₹${withActual[0].actual}` + (bestE ? ` (estimate tha ₹${bestE.estShip})` : "")
+      : (bestE ? `Best estimate: ${bestE.label} ₹${bestE.estShip} (panel figure nahi bhara)` : "");
+    mid.append(b, small);
+    const del = document.createElement("button");
+    del.className = "btn small"; del.textContent = "Delete"; del.dataset.delRun = idx;
+    li.append(mid, del);
+    ul.appendChild(li);
+  });
+}
+$("pd-history").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-del-run]");
+  if (!btn) return;
+  const runs = loadRuns();
+  runs.splice(parseInt(btn.dataset.delRun, 10), 1);
+  localStorage.setItem(RUN_KEY, JSON.stringify(runs));
+  renderHistory();
+});
+$("pd-save-run").addEventListener("click", () => {
+  if (!state.variants.length) { toast("Pehle Mode 1 variants banao."); return; }
+  const runs = loadRuns();
+  runs.unshift({
+    date: new Date().toLocaleString("en-IN"), category: $("pd-cat").value,
+    dead: num("pd-weight"), dims: [num("pd-len"), num("pd-wid"), num("pd-hei")], zone: $("pd-zone").value,
+    variants: state.variants.map((v) => ({ id: v.id, label: v.label, estShip: Math.round(v.est.ship), actual: v.actual != null ? Number(v.actual) : null })),
+  });
+  localStorage.setItem(RUN_KEY, JSON.stringify(runs));
+  renderHistory();
+  toast("Test run save ho gaya ✓ — agli baar compare kar sakte ho.");
+});
+renderHistory();
 
 /* ---- Mode 2: selling price drop checker ---- */
 function sellArgs(price) {
