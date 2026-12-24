@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meesho Price Drop Tool — Kam Shipping, Kam Price, Zyada Profit | Messo Automation</title>
+<meta name="description" content="Free Meesho price-drop tool: upload product photo, test framing variants for lower shipping estimate, and check how much you can safely drop your selling price without losing profit. Estimates only — verify the real figure in Meesho supplier panel with the free extension.">
+<style>
+  :root{--green:#1a9e54;--green-d:#147a41;--dark:#13202b;--amber:#f5a623;--muted:#64748b;--line:#e2e8f0;--bg:#f4f7fa;--red:#d64545}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1e293b;background:var(--bg)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  a{color:var(--green-d)}
+  .nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;gap:14px;padding:11px 20px;max-width:1120px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--dark);font-weight:800}
+  .brand img{width:32px;height:32px;border-radius:9px}
+  .nav-links{margin-left:auto;display:flex;gap:18px;font-size:14px;font-weight:600;align-items:center}
+  .nav-links a{color:#334155;text-decoration:none}
+  @media(max-width:720px){.nav-links a:not(.cta){display:none}}
+  .btn{display:inline-block;border:1px solid var(--line);background:#f8fafc;color:#1e293b;border-radius:11px;padding:11px 18px;font:750 14.5px system-ui;cursor:pointer;text-decoration:none}
+  .btn:hover{background:#eef2f7}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.primary:hover{background:var(--green-d)}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:var(--dark)}
+  .btn.small{padding:8px 14px;font-size:13.5px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .hero{background:linear-gradient(125deg,var(--dark),#1d3a2d);color:#fff;padding:52px 0 44px}
+  .hero h1{font-size:clamp(28px,4.6vw,46px);line-height:1.12;margin:0 0 12px;max-width:820px}
+  .hero h1 .hl{color:#7ee2a8}
+  .hero p.lead{color:#b7c4d4;font-size:17.5px;max-width:760px;margin:0 0 20px}
+  .pill{display:inline-block;background:rgba(245,166,35,.16);border:1px solid rgba(245,166,35,.5);color:#ffd58a;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:650}
+  .modes{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .mode{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 15px;font-size:13.5px;color:#e6eef7;max-width:520px}
+  .mode b{color:#7ee2a8}
+  main.wrap{padding:26px 20px 10px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 2px 12px rgba(15,23,42,.05);margin-bottom:20px}
+  .card h2{margin:0 0 5px;font-size:21px;color:var(--dark)}
+  .card .sub{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:760px}
+  .step-tag{display:inline-block;background:var(--dark);color:#fff;border-radius:8px;padding:2px 10px;font-size:12px;font-weight:800;margin-bottom:8px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  label{display:block;font-size:13.5px;font-weight:650;margin:13px 0 4px;color:#334155}
+  input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;color:#1e293b}
+  input:focus,select:focus{outline:2px solid #9adbb5;border-color:var(--green)}
+  input[type=range]{padding:0;accent-color:var(--green)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .hint{font-size:12.5px;color:var(--muted);margin:5px 0 0}
+  .drop{border:2px dashed #94a3b8;border-radius:14px;padding:22px;text-align:center;color:var(--muted);background:#f8fafc;cursor:pointer}
+  .drop:hover,.drop.drag{border-color:var(--green);color:var(--dark);background:#f2fbf6}
+  #photo-img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#f8fafc}
+  .hidden{display:none!important}
+  .btnbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px;align-items:center}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .kv span:first-child{color:var(--muted)}
+  .big{font-size:17px;font-weight:800;color:var(--dark)}
+  .save-green{color:var(--green-d);font-weight:800}
+  .verdict{border-radius:12px;padding:13px 15px;font-size:14px;margin-top:14px}
+  .v-safe{background:#edfff4;border:1px solid #b7eccd;color:#14532d}
+  .v-tight{background:#fff7e6;border:1px solid #ffe1a8;color:#7a5200}
+  .v-loss{background:#fdecec;border:1px solid #f5c2c2;color:#7f1d1d}
+  .variants{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:14px}
+  .variant{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff}
+  .variant.best{border-color:var(--green);box-shadow:0 0 0 2px #9adbb5}
+  .variant img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f1f5f9}
+  .variant .vm{padding:9px 11px}
+  .variant .vm b{font-size:13px;display:block}
+  .variant .vm small{color:var(--muted);font-size:11.5px;display:block}
+  .variant .vm .ship{font-weight:800;color:var(--dark);font-size:13.5px}
+  .variant .vm button{margin-top:8px;width:100%}
+  .badge{display:inline-block;background:var(--green);color:#fff;border-radius:16px;padding:1px 8px;font-size:10.5px;font-weight:800;margin-left:5px;vertical-align:1px}
+  .notice{background:#fff7e6;border:1px solid #ffe1a8;color:#7a5200;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:14px}
+  .steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:6px}
+  .stp{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fcfdfe;font-size:14px}
+  .stp b{color:var(--dark)}
+  .stp p{color:var(--muted);margin:5px 0 0;font-size:13.5px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--dark);color:#fff;border-radius:12px;padding:12px 18px;font:600 13px system-ui;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:all .25s ease;z-index:99;max-width:92vw;text-align:center}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  footer{border-top:1px solid var(--line);padding:24px 0 32px;color:var(--muted);font-size:13px;margin-top:8px}
+  .foot-in{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><img src="extension/icons/icon128.png" alt="Messo Automation logo"> Messo Automation</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="extension/dashboard.html">Dashboard</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="btn primary small cta" href="#tool">💸 Price Drop Tool</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="pill">Estimate tool — asli figure Meesho panel me extension se verify hota hai ✓</div>
+    <h1 style="margin-top:16px">Meesho price drop <span class="hl">do tarah se</span> — shipping bhi, selling price bhi.</h1>
+    <p class="lead">Photo upload karo, category chuno — tool compact photo variants banayega aur batayega kis variant se shipping estimate sabse kam aata hai. Phir selling price kitna drop kar sakte ho bina loss ke, wo bhi check karo.</p>
+    <div class="modes">
+      <div class="mode"><b>Mode 1 · Shipping price drop</b><br>Spread-out badi photo = bada slab. Compact/clean framed photo = chhota slab (estimate).</div>
+      <div class="mode"><b>Mode 2 · Selling price drop</b><br>Price kam karne se pehle dekho — profit break-even ke upar rehta hai ya loss me jata hai.</div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="tool">
+
+  <!-- ============ MODE 1: PHOTO -> LOWEST SHIPPING ESTIMATE ============ -->
+  <section class="card">
+    <span class="step-tag">MODE 1 · SHIPPING PRICE DROP</span>
+    <h2>Photo se sabse kam shipping wala version dhundo</h2>
+    <p class="sub">SupplierHub/SnapSeller style flow: category + photo + asli packed size. Tool har variant ka estimated slab nikalta hai. Sabse kam wala download karke Meesho panel me extension tester se <b>asli figure verify</b> karna.</p>
+
+    <div class="cols">
+      <div>
+        <div class="drop" id="photo-drop">📷 Product photo yaha drop karo ya <u>click karke upload karo</u><br><span style="font-size:12.5px">Photo sirf tumhare browser me rehti hai — kahin upload nahi hoti</span></div>
+        <input type="file" id="photo-input" accept="image/*" hidden>
+        <img id="photo-img" class="hidden" alt="Your product photo">
+
+        <label for="pd-cat">Product category</label>
+        <select id="pd-cat">
+          <option>Kurti / Kurta Sets</option><option>Sarees</option><option>Women Tops &amp; Tunics</option>
+          <option>Men T-Shirts</option><option>Kids Clothing</option><option>Home &amp; Kitchen</option>
+          <option>Jewellery</option><option>Footwear</option><option>Other</option>
+        </select>
+
+        <div class="row3">
+          <div><label for="pd-weight">Packed weight (g) — asli</label><input id="pd-weight" type="number" min="0" placeholder="300"></div>
+          <div><label for="pd-zone">Zone (average)</label>
+            <select id="pd-zone"><option value="local">Local</option><option value="regional" selected>Regional</option><option value="national">National</option><option value="mix">Mix of all</option></select></div>
+          <div><label for="pd-orders">Orders / day</label><input id="pd-orders" type="number" min="0" placeholder="20"></div>
+        </div>
+
+        <label>Packed parcel size (cm) — slab volumetric weight se banta hai</label>
+        <div class="row3">
+          <div><input id="pd-len" type="number" min="0" placeholder="Length"></div>
+          <div><input id="pd-wid" type="number" min="0" placeholder="Breadth"></div>
+          <div><input id="pd-hei" type="number" min="0" placeholder="Height"></div>
+        </div>
+        <p class="hint">Chargeable weight = max(asli weight, L×B×H ÷ 5000). Agar asli weight hi zyada hai, to photo se slab kam nahi hoga — pehle packing chhoti karo.</p>
+
+        <label for="pd-current">Meesho panel me abhi shipping kitna dikha raha hai? (optional ₹)</label>
+        <input id="pd-current" type="number" min="0" placeholder="e.g. 147 — panel wala asli number daalo to comparison exact hoga">
+
+        <div class="btnbar">
+          <button class="btn primary" id="pd-gen" type="button">💸 Price drop variants banao</button>
+          <button class="btn amber" id="pd-zip" type="button" disabled>⬇ Download all variants (ZIP)</button>
+        </div>
+        <p class="hint" id="pd-status">Photo + packed size daalo, phir button dabao.</p>
+      </div>
+
+      <div>
+        <div id="pd-empty" class="notice" style="margin-top:0">👈 Left side details bharo. Result yaha dikhega: original photo ka estimate vs best variant ka estimate, per-order aur monthly saving ke saath.</div>
+        <div id="pd-result" class="hidden">
+          <div class="kv"><span>Asli (dead) weight</span><b id="pd-r-dead">—</b></div>
+          <div class="kv"><span>Volumetric weight</span><b id="pd-r-vol">—</b></div>
+          <div class="kv"><span>Original photo — slab &amp; est. shipping</span><b><span id="pd-r-base-slab">—</span> · <span id="pd-r-base-ship">—</span></b></div>
+          <div class="kv"><span>Best variant</span><b id="pd-r-best-name">—</b></div>
+          <div class="kv"><span>Best variant — slab &amp; est. shipping</span><b><span id="pd-r-best-slab">—</span> · <span id="pd-r-best-ship" class="save-green">—</span></b></div>
+          <div class="kv"><span>Saving per order (estimate)</span><b id="pd-r-save-order" class="save-green">—</b></div>
+          <div class="kv"><span>Saving per month (estimate)</span><b id="pd-r-save-month" class="save-green">—</b></div>
+          <div class="kv"><span>Panel me abhi (tumne bataya)</span><b id="pd-r-current">—</b></div>
+          <div id="pd-verdict-note"></div>
+        </div>
+        <div class="variants" id="pd-variants"></div>
+      </div>
+    </div>
+
+    <div class="notice"><b>⚠️ Estimate model:</b> compact/clean framing ko chhota perceived size mana gaya hai (factor per variant card par dikhta hai), phir slab × zone se andaaz lagaya gaya hai. Meesho ka asli algorithm published nahi hai — isiliye final number panel me <b>extension ke Least-Price Image Tester</b> se hi confirm hoga. Weight kabhi kam declare mat karo; asli packed weight hi daalo.</div>
+  </section>
+
+  <!-- ============ MODE 2: SELLING PRICE DROP CHECKER ============ -->
+  <section class="card">
+    <span class="step-tag">MODE 2 · SELLING PRICE DROP</span>
+    <h2>Price kitna kam kar sakte ho bina loss ke?</h2>
+    <p class="sub">Current Meesho price se drop % ghumao — profit har % par live check hoga. Neeche break-even price bhi dikhega jiske neeche jaana loss hai. Rates tumhare assumptions hain (apne settlement se match karke badlo).</p>
+
+    <div class="cols">
+      <div>
+        <label for="sp-current">Current Meesho price (₹)</label>
+        <input id="sp-current" type="number" min="0" placeholder="349">
+        <label for="sp-drop">Price drop karo: <b id="sp-drop-label">10%</b></label>
+        <input id="sp-drop" type="range" min="0" max="70" step="1" value="10">
+        <div class="row2">
+          <div><input id="sp-drop-num" type="number" min="0" max="90" value="10"><p class="hint">New price ₹ <b id="sp-newprice-hint">—</b></p></div>
+          <div><label for="sp-ship" style="margin-top:0">Shipping per order ₹ (Mode 1 se auto)</label><input id="sp-ship" type="number" min="0" placeholder="Auto — Mode 1 chalao"></div>
+        </div>
+        <div class="row3">
+          <div><label for="sp-cost">Product cost ₹</label><input id="sp-cost" type="number" min="0" placeholder="140"></div>
+          <div><label for="sp-pack">Packing ₹</label><input id="sp-pack" type="number" min="0" placeholder="12"></div>
+          <div><label for="sp-return">Return / RTO %</label><input id="sp-return" type="number" min="0" max="90" step="0.5" value="18"></div>
+        </div>
+        <div class="row2">
+          <div><label for="sp-fee">Marketplace + tax deduction %</label><input id="sp-fee" type="number" min="0" max="60" step="0.5" value="12"></div>
+          <div><label for="sp-ad">Ad cost %</label><input id="sp-ad" type="number" min="0" max="60" step="0.5" value="5"></div>
+        </div>
+        <p class="hint">Expected profit me returns ka loss pehle se ghata hua hai (returnLoss ≈ forward + ~0.8× reverse shipping + packing; product resalable mana gaya hai).</p>
+      </div>
+
+      <div>
+        <div class="kv"><span>Break-even Meesho price</span><b id="sp-be">—</b></div>
+        <div class="kv"><span>Max safe drop (break-even tak)</span><b id="sp-maxdrop">—</b></div>
+        <div class="kv"><span>Profit/order — abhi (expected)</span><b id="sp-now-exp">—</b></div>
+        <div class="kv"><span>Profit/order — drop ke baad (expected)</span><b id="sp-new-exp" class="big">—</b></div>
+        <div class="kv"><span>Margin — abhi</span><b id="sp-margin-now">—</b></div>
+        <div class="kv"><span>Margin — drop ke baad</span><b id="sp-margin-new">—</b></div>
+        <div class="kv"><span>Monthly asar (Mode 1 orders/day se)</span><b id="sp-monthly">—</b></div>
+        <div id="sp-verdict" class="verdict v-safe">Price aur costs daalo — verdict yaha dikhega (Safe / Tight / Loss).</div>
+        <div class="btnbar">
+          <button class="btn primary" id="sp-apply-best" type="button" disabled>Mode 1 ka best shipping use karo ↗</button>
+        </div>
+        <p class="hint">Tip: pehle Mode 1 chala lo (photo se kam shipping), phir wahi shipping yaha use karke selling price safely drop karo — double saving.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW TO APPLY REAL DROP ============ -->
+  <section class="card">
+    <h2>Asli price drop Meesho panel me kaise milega?</h2>
+    <div class="steps3">
+      <div class="stp"><b>1 · Best variant download karo</b><p>Upar wale card se sabse kam estimate wala variant download karo (ya ZIP me sab le lo).</p></div>
+      <div class="stp"><b>2 · Extension tester se verify karo</b><p><code>supplier.meesho.com</code> par catalog banao, photo upload karo, ⚡ panel → **Least-Price Image Tester** chalao. Panel ka asli shipping figure har variant ke liye record hoga.</p></div>
+      <div class="stp"><b>3 · Wahi photo submit karo</b><p>Jo variant panel me sabse kam dikha, wahi front image rakho. Weight/category bilkul mat badlo. Review karke khud Submit karo.</p></div>
+    </div>
+    <div class="btnbar">
+      <a class="btn primary" href="extension/dashboard.html">🎛 Full Dashboard kholo</a>
+      <a class="btn" href="index.html#install">🧩 Extension install steps</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>© Messo Automation · Independent tool — Meesho se affiliated nahi hai.</span>
+    <span><a href="index.html">Home</a> · <a href="extension/dashboard.html">Dashboard</a> · <a href="privacy.html">Privacy Policy</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/*PURE-START*/
+const MessoPure = (() => {
+  let crcTable = null;
+  function crc32(data) {
+    if (!crcTable) {
+      crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcTable[n] = c >>> 0; }
+    }
+    let crc = 0xffffffff;
+    for (let i = 0; i < data.length; i++) crc = crcTable[(crc ^ data[i]) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+  function buildZip(files) {
+    const enc = new TextEncoder(); const chunks = []; const central = []; let offset = 0;
+    const dosTime = (12 << 11), dosDate = ((2024 - 1980) << 9) | (1 << 5) | 1;
+    const push = (u8) => { chunks.push(u8); offset += u8.length; };
+    for (const f of files) {
+      const nameBytes = enc.encode(f.name); const crc = crc32(f.data); const size = f.data.length; const localOffset = offset;
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, 0, true); lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+      lh.setUint16(26, nameBytes.length, true); lh.setUint16(28, 0, true);
+      push(new Uint8Array(lh.buffer)); push(nameBytes); push(f.data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+      ch.setUint16(28, nameBytes.length, true); ch.setUint32(42, localOffset, true);
+      central.push(new Uint8Array(ch.buffer)); central.push(nameBytes);
+    }
+    const cdStart = offset; let cdSize = 0;
+    central.forEach((c) => { chunks.push(c); offset += c.length; cdSize += c.length; });
+    const eo = new DataView(new ArrayBuffer(22));
+    eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true);
+    eo.setUint32(12, cdSize, true); eo.setUint32(16, cdStart, true);
+    chunks.push(new Uint8Array(eo.buffer));
+    const out = new Uint8Array(offset + 22); let p = 0;
+    for (const c of chunks) { out.set(c, p); p += c.length; }
+    return out;
+  }
+  const SLABS = [
+    { max: 250, label: "0–250 g", local: [38, 45], regional: [50, 58], national: [60, 70] },
+    { max: 500, label: "251–500 g", local: [55, 65], regional: [75, 88], national: [88, 100] },
+    { max: 1000, label: "501 g–1 kg", local: [80, 95], regional: [110, 130], national: [130, 150] },
+    { max: 1500, label: "1–1.5 kg", local: [120, 140], regional: [160, 185], national: [190, 220] },
+    { max: Infinity, label: "1.5 kg+", local: [150, 170], regional: [170, 190], national: [200, 230] },
+  ];
+  function slabIndexFor(g) { for (let i = 0; i < SLABS.length; i++) if (g <= SLABS[i].max) return i; return SLABS.length - 1; }
+  function slabMid(slab, zone) {
+    const mid = (r) => (r[0] + r[1]) / 2;
+    if (zone === "mix") return (mid(slab.local) + mid(slab.regional) + mid(slab.national)) / 3;
+    return mid(slab[zone] || slab.regional);
+  }
+  function chargeableWeight(deadG, L, W, H) {
+    const dead = Math.max(0, deadG || 0);
+    const volG = L > 0 && W > 0 && H > 0 ? (L * W * H) / 5000 * 1000 : 0;
+    return { dead, volumetricG: Math.round(volG), chargeableG: Math.round(Math.max(dead, volG)) };
+  }
+  /* Estimate model: variant framing factor shrinks the *perceived* volumetric
+     size; dead weight is a hard floor. Labelled as estimate in the UI. */
+  function estimateForFactor(deadG, volG, factor, zone) {
+    const ch = Math.max(Math.round(deadG || 0), Math.round((volG || 0) * factor));
+    const idx = slabIndexFor(ch); const slab = SLABS[idx];
+    return { chargeableG: ch, slabIndex: idx, slabLabel: slab.label, ship: slabMid(slab, zone) };
+  }
+  function computeProfit(a) {
+    const price = a.price || 0, fee = ((a.feePct || 0) / 100) * price, ad = ((a.adPct || 0) / 100) * price;
+    const ship = a.ship || 0, r = Math.min(0.95, Math.max(0, a.returnPct || 0) / 100);
+    const delivered = price - fee - ad - (a.cost || 0) - (a.pack || 0) - ship;
+    const returnLoss = ship + ship * 0.8 + (a.pack || 0);
+    const expected = delivered * (1 - r) - returnLoss * r;
+    return { delivered, returnLoss, expected, marginPct: price > 0 ? (expected / price) * 100 : 0 };
+  }
+  function breakEvenPrice(a) {
+    const r = Math.min(0.95, Math.max(0, a.returnPct || 0) / 100);
+    const keep = 1 - ((a.feePct || 0) + (a.adPct || 0)) / 100;
+    const denom = (1 - r) * keep; if (denom <= 0.01) return null;
+    const ship = a.ship || 0;
+    return ((1 - r) * ((a.cost || 0) + (a.pack || 0) + ship) + r * (ship * 1.8 + (a.pack || 0))) / denom;
+  }
+  return { crc32, buildZip, SLABS, slabIndexFor, slabMid, chargeableWeight, estimateForFactor, computeProfit, breakEvenPrice };
+})();
+if (typeof globalThis !== "undefined") globalThis.MessoPure = MessoPure;
+/*PURE-END*/
+
+/* ==================== DOM APP ==================== */
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; };
+const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function saveBlob(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ---- Mode 1: photo variants + shipping estimate ---- */
+const FACTORS = {
+  "original": 1.0, "tight-crop": 0.82, "pad-white-32": 0.9, "pad-white-64": 0.78,
+  "square-1x1": 0.88, "grey-pad-32": 0.92,
+};
+const state = { img: null, variants: [], bestShip: null };
+
+function loadPhoto(file) {
+  if (!file || !file.type.startsWith("image/")) { toast("Image file choose karo."); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    state.img = img;
+    const shown = $("photo-img"); shown.src = url; shown.classList.remove("hidden");
+    $("photo-drop").classList.add("hidden");
+    $("pd-status").textContent = `Photo load ho gayi (${img.naturalWidth}×${img.naturalHeight}). Ab packed weight/size bhar kar button dabao.`;
+  };
+  img.onerror = () => toast("Photo read nahi ho payi.");
+  img.src = url;
+}
+const dropEl = $("photo-drop"), fileEl = $("photo-input");
+dropEl.addEventListener("click", () => fileEl.click());
+dropEl.addEventListener("dragover", (e) => { e.preventDefault(); dropEl.classList.add("drag"); });
+dropEl.addEventListener("dragleave", () => dropEl.classList.remove("drag"));
+dropEl.addEventListener("drop", (e) => { e.preventDefault(); dropEl.classList.remove("drag"); if (e.dataTransfer.files && e.dataTransfer.files[0]) loadPhoto(e.dataTransfer.files[0]); });
+fileEl.addEventListener("change", () => { if (fileEl.files[0]) loadPhoto(fileEl.files[0]); });
+
+function workingCanvas() {
+  const img = state.img; if (!img) return null;
+  const scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function padCanvas(base, pad, bg) {
+  const c = document.createElement("canvas");
+  c.width = base.width + pad * 2; c.height = base.height + pad * 2;
+  const x = c.getContext("2d"); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(base, pad, pad); return c;
+}
+function containInto(ctx, img, x, y, w, h) {
+  const s = Math.min(w / img.width, h / img.height);
+  ctx.drawImage(img, x + (w - img.width * s) / 2, y + (h - img.height * s) / 2, img.width * s, img.height * s);
+}
+function cBlob(c) { return new Promise((r) => c.toBlob(r, "image/jpeg", 0.9)); }
+
+function variantSpecs(base) {
+  const W = base.width, H = base.height;
+  return [
+    { id: "original", label: "Original photo", make: () => { const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(base, 0, 0); return c; } },
+    { id: "tight-crop", label: "Tight crop", make: () => { const c = document.createElement("canvas"); c.width = Math.round(W * 0.84); c.height = Math.round(H * 0.84); c.getContext("2d").drawImage(base, -W * 0.08, -H * 0.08, W, H); return c; } },
+    { id: "pad-white-32", label: "White pad 32", make: () => padCanvas(base, 32, "#ffffff") },
+    { id: "pad-white-64", label: "White pad 64", make: () => padCanvas(base, 64, "#ffffff") },
+    { id: "square-1x1", label: "Square 1:1", make: () => { const s = Math.max(W, H); const c = document.createElement("canvas"); c.width = s; c.height = s; const x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, s, s); containInto(x, base, 0, 0, s, s); return c; } },
+    { id: "grey-pad-32", label: "Grey pad 32", make: () => padCanvas(base, 32, "#eef1f4") },
+  ];
+}
+
+async function generatePriceDrop() {
+  if (!state.img) { toast("Pehle photo upload karo."); return; }
+  const dead = num("pd-weight");
+  if (!dead) { toast("Packed weight (g) daalo — asli wala."); $("pd-weight").focus(); return; }
+  const zone = $("pd-zone").value;
+  const cw = MessoPure.chargeableWeight(dead, num("pd-len"), num("pd-wid"), num("pd-hei"));
+  const base = workingCanvas();
+  $("pd-status").textContent = "Variants ban rahe hain…";
+
+  state.variants = [];
+  for (const spec of variantSpecs(base)) {
+    const canvas = spec.make();
+    const blob = await cBlob(canvas);
+    if (!blob) continue;
+    const est = MessoPure.estimateForFactor(cw.dead, cw.volumetricG, FACTORS[spec.id], zone);
+    state.variants.push({ ...spec, blob, url: URL.createObjectURL(blob), est, factor: FACTORS[spec.id] });
+  }
+  const best = state.variants.reduce((a, b) => (b.est.ship < a.est.ship || (b.est.ship === a.est.ship && b.factor < a.factor) ? b : a), state.variants[0]);
+  const orig = state.variants.find((v) => v.id === "original");
+  state.bestShip = best ? best.est.ship : null;
+
+  $("pd-empty").classList.add("hidden");
+  $("pd-result").classList.remove("hidden");
+  $("pd-zip").disabled = !state.variants.length;
+  $("sp-apply-best").disabled = !best;
+
+  $("pd-r-dead").textContent = cw.dead + " g";
+  $("pd-r-vol").textContent = cw.volumetricG ? cw.volumetricG + " g" : "— (L×B×H daalo, estimate better hoga)";
+  $("pd-r-base-slab").textContent = orig.est.slabLabel;
+  $("pd-r-base-ship").textContent = inr(orig.est.ship);
+  $("pd-r-best-name").textContent = best.label;
+  $("pd-r-best-slab").textContent = best.est.slabLabel;
+  $("pd-r-best-ship").textContent = inr(best.est.ship);
+  const saveOrder = orig.est.ship - best.est.ship;
+  $("pd-r-save-order").textContent = saveOrder > 0 ? inr(saveOrder) + "/order" : "₹0 (slab already lowest)";
+  const perDay = num("pd-orders");
+  $("pd-r-save-month").textContent = saveOrder > 0 && perDay > 0 ? inr(saveOrder * perDay * 30) + "/month" : "— (orders/day daalo)";
+  $("pd-r-current").textContent = num("pd-current") ? inr(num("pd-current")) : "— (nahi bataya)";
+
+  const note = $("pd-verdict-note");
+  note.innerHTML = "";
+  const div = document.createElement("div");
+  if (cw.volumetricG <= cw.dead) {
+    div.className = "verdict v-tight";
+    div.textContent = "Photo se slab kam nahi hoga — tumhari asli packed weight hi slab tay karti hai. Packing chhoti/halkhi karo (snug polybag), weight hamesha sahi declare karo.";
+  } else if (saveOrder > 0) {
+    div.className = "verdict v-safe";
+    div.textContent = `Estimate: original ${inr(orig.est.ship)} → best "${best.label}" ${inr(best.est.ship)} (saving ${inr(saveOrder)}/order). Ab is variant ko Meesho panel me extension tester se verify karo — wahi asli number dega.`;
+  } else {
+    div.className = "verdict v-tight";
+    div.textContent = "Estimate me slab pehle se sabse neeche hai — photo badalne se zyada farak nahi dikhta. Panel me phir bhi ek baar tester chalana, kabhi-kabhi panel alag figure deta hai.";
+  }
+  note.appendChild(div);
+
+  const grid = $("pd-variants");
+  grid.innerHTML = "";
+  state.variants.forEach((v) => {
+    const card = document.createElement("div");
+    card.className = "variant" + (best && v.id === best.id ? " best" : "");
+    const img = document.createElement("img"); img.src = v.url; img.alt = v.label;
+    const vm = document.createElement("div"); vm.className = "vm";
+    const b = document.createElement("b"); b.textContent = v.label;
+    if (best && v.id === best.id) { const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = "BEST ESTIMATE"; b.appendChild(badge); }
+    const small = document.createElement("small");
+    small.textContent = `Slab ${v.est.slabLabel} · factor ×${v.factor}`;
+    const ship = document.createElement("div"); ship.className = "ship"; ship.textContent = "Est. shipping: " + inr(v.est.ship);
+    const dl = document.createElement("button"); dl.className = "btn"; dl.textContent = "⬇ Download";
+    dl.addEventListener("click", () => saveBlob(v.blob, `messo-${v.id}.jpg`));
+    vm.append(b, small, ship, dl);
+    card.append(img, vm);
+    grid.appendChild(card);
+  });
+
+  $("pd-status").textContent = `${state.variants.length} variants ready. Best estimate: "${best.label}" ${inr(best.est.ship)} — panel me extension se verify karo.`;
+  /* carry original-photo shipping into Mode 2 as the conservative default */
+  $("sp-ship").value = Math.round(orig.est.ship);
+  renderSellDrop();
+  toast("Price-drop variants ready 💸");
+}
+$("pd-gen").addEventListener("click", generatePriceDrop);
+
+$("pd-zip").addEventListener("click", async () => {
+  if (!state.variants.length) return;
+  const files = [];
+  for (const v of state.variants) files.push({ name: `messo-${v.id}.jpg`, data: new Uint8Array(await v.blob.arrayBuffer()) });
+  const zip = MessoPure.buildZip(files);
+  saveBlob(new Blob([zip], { type: "application/zip" }), "messo-price-drop-variants.zip");
+  toast("ZIP download ho gaya — panel me tester se test karo.");
+});
+
+/* ---- Mode 2: selling price drop checker ---- */
+function sellArgs(price) {
+  return { price, cost: num("sp-cost"), pack: num("sp-pack"), feePct: num("sp-fee"),
+           adPct: num("sp-ad"), returnPct: num("sp-return"), ship: num("sp-ship") };
+}
+function renderSellDrop() {
+  const cur = num("sp-current");
+  let dropPct = num("sp-drop-num");
+  dropPct = Math.max(0, Math.min(90, isNaN(dropPct) ? 0 : dropPct));
+  $("sp-drop").value = dropPct;
+  $("sp-drop-label").textContent = dropPct + "%";
+  const newPrice = cur > 0 ? cur * (1 - dropPct / 100) : 0;
+  $("sp-newprice-hint").textContent = cur > 0 ? inr(newPrice) : "—";
+
+  const now = MessoPure.computeProfit(sellArgs(cur));
+  const after = MessoPure.computeProfit(sellArgs(newPrice));
+  const be = MessoPure.breakEvenPrice(sellArgs(cur));
+
+  $("sp-be").textContent = be ? inr(be) : "—";
+  $("sp-maxdrop").textContent = be && cur > 0 ? Math.max(0, (1 - be / cur) * 100).toFixed(1) + "% (→ " + inr(be) + ")" : "—";
+  $("sp-now-exp").textContent = cur > 0 ? inr(now.expected) : "—";
+  $("sp-new-exp").textContent = cur > 0 ? inr(after.expected) : "—";
+  $("sp-new-exp").style.color = cur > 0 && after.expected < 0 ? "var(--red)" : "";
+  $("sp-margin-now").textContent = cur > 0 ? now.marginPct.toFixed(1) + "%" : "—";
+  $("sp-margin-new").textContent = cur > 0 ? after.marginPct.toFixed(1) + "%" : "—";
+  const perDay = num("pd-orders");
+  $("sp-monthly").textContent = cur > 0 && perDay > 0
+    ? `${inr(now.expected * perDay * 30)}/month → ${inr(after.expected * perDay * 30)}/month (${after.expected - now.expected >= 0 ? "+" : ""}${inr((after.expected - now.expected) * perDay * 30)})`
+    : "— (Mode 1 me orders/day daalo)";
+
+  const v = $("sp-verdict");
+  if (!cur) { v.className = "verdict v-safe"; v.textContent = "Price aur costs daalo — verdict yaha dikhega (Safe / Tight / Loss)."; return; }
+  if (be && newPrice < be) {
+    v.className = "verdict v-loss";
+    v.textContent = `🔴 LOSS ZONE: ${inr(newPrice)} break-even ${inr(be)} se neeche hai. Is drop par har order expected loss dega — price wapas upar karo ya costs/shipping kam karo (Mode 1!).`;
+  } else if (after.marginPct < 5) {
+    v.className = "verdict v-tight";
+    v.textContent = `🟠 TIGHT: drop ke baad margin sirf ${after.marginPct.toFixed(1)}% bachta hai (expected ${inr(after.expected)}/order). Returns badhe to loss ho sakta hai — dhyan se.`;
+  } else {
+    v.className = "verdict v-safe";
+    v.textContent = `🟢 SAFE DROP: ${inr(newPrice)} par bhi expected profit ${inr(after.expected)}/order (margin ${after.marginPct.toFixed(1)}%) — break-even ${inr(be)} se upar hai.`;
+  }
+}
+$("sp-drop").addEventListener("input", () => { $("sp-drop-num").value = $("sp-drop").value; renderSellDrop(); });
+$("sp-drop-num").addEventListener("input", debounce(renderSellDrop, 90));
+["sp-current", "sp-cost", "sp-pack", "sp-fee", "sp-ad", "sp-return", "sp-ship"].forEach((id) =>
+  $(id).addEventListener("input", debounce(renderSellDrop, 90)));
+$("pd-orders").addEventListener("input", debounce(renderSellDrop, 150));
+
+$("sp-apply-best").addEventListener("click", () => {
+  if (state.bestShip == null) { toast("Pehle Mode 1 chala lo."); return; }
+  $("sp-ship").value = Math.round(state.bestShip);
+  renderSellDrop();
+  toast(`Best estimated shipping ${inr(state.bestShip)} Mode 2 me lag gaya ✓`);
+});
+
+renderSellDrop();
+</script>
+</body>
+</html>

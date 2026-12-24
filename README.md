@@ -20,6 +20,7 @@ from those 4 products, in simple language) — then use the two tools below.
 | [`extension/test-page/`](extension/test-page/) | Mock Meesho-like form to test safely (see its README for the localhost step) |
 | [`web/index.html`](web/index.html) | Redirect to the combined dashboard (single source of truth inside the extension — one install, one UI) |
 | [`index.html`](index.html) | Public landing **website** (GitHub Pages-ready): features, how-it-works, comparison, install steps & FAQ — links into the dashboard |
+| [`price-drop.html`](price-drop.html) | **Price Drop Tool page**: photo variants → lowest shipping estimate (with saving/order & month) + selling-price-drop checker with break-even (estimates labelled; real figure verified in panel via extension) |
 
 ## Quick start — combined dashboard (one tool)
 
