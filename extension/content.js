@@ -582,6 +582,7 @@
       <div class="ma-head">
         <div class="ma-logo">M</div>
         <div><h1>Messo Automation<small>Capture · Autofill · Least-price image</small></h1></div>
+        <button class="ma-btn ma-primary" id="ma-open-dash" title="Open the combined dashboard (listing, photo studio, profit, bulk, lens)">🎛 Dashboard</button>
         <button class="ma-btn" id="ma-close">✕</button>
       </div>
       <section class="ma-sec" id="ma-sec-templates">
@@ -623,10 +624,16 @@
     variantListEl = $("#ma-variants");
 
     $("#ma-close").onclick = () => panelEl.classList.remove("ma-open");
+    $("#ma-open-dash").onclick = () => {
+      try {
+        window.open(chrome.runtime.getURL("dashboard.html"), "_blank");
+      } catch (e) {
+        log("Could not open dashboard from here — click the Messo toolbar icon → Open Combined Dashboard.");
+      }
+    };
     const listEl = $("#ma-tpl-list");
     const selectEl = $("#ma-tpl-select");
     renderTemplateList(listEl, selectEl);
-    $("body").addEventListener("click", () => renderTemplateList(listEl, selectEl));
 
     $("#ma-capture").onclick = async () => {
       const name = $("#ma-tpl-name").value.trim();

@@ -1,6 +1,11 @@
 /* Popup: detect whether the active tab is a supported Meesho page. */
 const btn = document.getElementById("toggle");
 const state = document.getElementById("page-state");
+
+document.getElementById("open-dash").addEventListener("click", async () => {
+  await chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") });
+  window.close();
+});
 let activeTab = null;
 
 chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Messo Automation — Meesho Capture, Autofill & Least-Price Image",
-  "version": "0.1.0",
-  "description": "Capture a Meesho catalog form once as a template, autofill the next listing in one click, test front-photo variants for the lowest panel shipping charge, and see a research lens on Meesho product pages. Never auto-submits — you review and press Submit.",
+  "version": "0.2.0",
+  "description": "Combined Meesho seller toolkit: dashboard (photo→listing, photo studio, shipping & profit, bulk templates, lens research) + panel sidebar to capture a catalog form once, autofill the next listing in one click, and test front-photo variants for the lowest panel shipping charge. Never auto-submits.",
   "default_locale": "en",
   "icons": {
     "16": "icons/icon16.png",
@@ -38,7 +38,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["icons/icon128.png"],
+      "resources": ["icons/icon128.png", "dashboard.html", "dashboard.css", "dashboard.js"],
       "matches": ["https://supplier.meesho.com/*", "https://www.meesho.com/*", "https://meesho.com/*"]
     }
   ]

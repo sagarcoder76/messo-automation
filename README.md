@@ -16,40 +16,54 @@ from those 4 products, in simple language) — then use the two tools below.
 | Path | What it is |
 |---|---|
 | [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md) | Competitor breakdown: the photo→shipping trick, capture/autofill mechanism, side-by-side table, risks |
-| [`extension/`](extension/) | Chrome Extension (Manifest V3) — sidebar on `supplier.meesho.com`: **Capture** form → template, **Autofill** next catalog, **Least-Price Image Tester**; Lens card on `meesho.com` product pages |
+| [`extension/`](extension/) | Chrome Extension (Manifest V3) — **combined dashboard** (`extension/dashboard.html`: listing, photo studio, shipping & profit, bulk templates, lens research) + sidebar on `supplier.meesho.com`: **Capture** form → template, **Autofill** next catalog, **Least-Price Image Tester**; Lens card on `meesho.com` product pages |
 | [`extension/test-page/`](extension/test-page/) | Mock Meesho-like form to test safely (see its README for the localhost step) |
-| [`web/index.html`](web/index.html) | Dashboard: photo + facts → listing draft (offline, or your own Gemini key), shipping-slab estimator (dead vs volumetric), export template JSON for the extension |
+| [`web/index.html`](web/index.html) | Redirect to the combined dashboard (single source of truth inside the extension — one install, one UI) |
 
-## Quick start — web dashboard
+## Quick start — combined dashboard (one tool)
 
-No build step. Either open `web/index.html` directly, or serve the repo:
+No build step, no libraries — vanilla JS + canvas only, so it loads fast.
+Serve the repo and open the dashboard page:
 
 ```bash
 python3 -m http.server 8000 --bind 0.0.0.0
-# dashboard → http://localhost:8000/web/
+# dashboard → http://localhost:8000/extension/dashboard.html   (or the /web/ redirect)
 ```
 
-1. Upload a product photo, fill facts (keywords, category, material, sizes, price, packed weight).
-2. **Generate listing (offline draft)** — or add your own Gemini key (free tier,
-   aistudio.google.com) for an AI draft from the photo. Review every word.
-3. **Estimate shipping slab** — dead vs volumetric (L×B×H÷5000) weight, indicative ranges.
-4. Copy fields, or **Export template JSON** and import it in the extension.
+One dashboard, five tabs — the competitors' processes combined:
+
+1. **✨ Create Listing** (ListIQ-style): photo + facts → listing draft (offline, or your own
+   Gemini key with the photo), live **SEO score** with fix-tips, copy buttons, template-JSON export.
+2. **📷 Photo Studio** (SnapSeller-style): auto-trim borders, 8 framing variants on-device
+   (tight crop, pads, square, 4:5, lifestyle backdrop), **download all as ZIP** — then test the
+   compact ones in Meesho's panel with the extension's Least-Price Image Tester.
+3. **🚚 Shipping & Profit** (SupplierHub + ProfitDekho-style): live slab (dead vs volumetric
+   L×B×H÷5000) + profit after your fee/ad/return assumptions, expected profit after returns,
+   break-even price and target-margin price — all rates editable, nothing fake-official.
+4. **📦 Bulk & Templates** (SnapSeller/ProfitDekho-style): common fields + per-size
+   price/MRP/stock/SKU grid → save locally, export extension JSON or sizes CSV.
+5. **🔎 Lens Research** (ProfitDekho-style): competitor snapshot → labelled estimates
+   (orders = ratings × your multiplier, formula shown), push their price into the Profit tab.
+
+Installed as an extension, the same dashboard opens from the toolbar popup
+(**🎛 Open Combined Dashboard**) or the Meesho panel sidebar's **🎛 Dashboard** button.
 
 ## Quick start — Chrome extension
 
 1. Chrome → `chrome://extensions` → **Developer mode ON** → **Load unpacked** → select `extension/`.
-2. Open `supplier.meesho.com` → **Catalog Uploads → Add Single Catalog**.
+2. (Optional) Toolbar icon → **🎛 Open Combined Dashboard** for listing/photo/profit tools.
+3. Open `supplier.meesho.com` → **Catalog Uploads → Add Single Catalog**.
    The ⚡ MESSO AUTO sidebar opens on the right.
-3. Fill one catalog **by hand** (as you normally do) → name the template → **📥 Capture this form**.
+4. Fill one catalog **by hand** (as you normally do) → name the template → **📥 Capture this form**.
    Scanning is free and unlimited; one template per category (Kurti fields ≠ Watch fields).
-4. Next product (same category): open the form → panel → **Fill**. Fields flash green;
+5. Next product (same category): open the form → panel → **Fill**. Fields flash green;
    anything missed is listed in the log. Upload photos, review, press Meesho's **Submit** yourself.
-5. **Shipping too high?** With the form open and front photo uploaded:
+6. **Shipping too high?** With the form open and front photo uploaded:
    panel → **Generate variants** → for each variant **Use in form** (or Download + upload manually
    if Meesho's control ignores it) → wait for the panel to recalculate → **Read shipping & record**.
    The lowest variant gets a LOWEST badge with the saving vs your original.
    ⚠️ Borders/pads can fail Meesho image QC — keep the original if a variant looks off.
-6. On `meesho.com` product pages, the **Lens card** appears under the price
+7. On `meesho.com` product pages, the **Lens card** appears under the price
    (title/price/rating shown by Meesho, orders shown only if page data has them —
    we don't invent numbers), with photo downloads and a “save as template seed” button.
 
@@ -80,8 +94,10 @@ Meesho has no supplier listing API, so all these tools run **inside your logged-
 
 ## Not yet built (needs your go-ahead / credentials)
 
-- AI image generation (studio/lifestyle shots) — needs an image-model key or server budget.
-- Bulk-upload workbook generation, P&L payment-file parser, label-PDF cropping (planned local-only).
+- Generative AI image editing (true background replacement / lifestyle generation) — needs an
+  image-model key or server budget. Photo Studio v0.2 does on-device framing/trim/backdrops.
+- Meesho bulk-upload workbook generation in Meesho's exact file format, P&L parsing of the
+  actual settlement file, label-PDF cropping (planned local-only; profit tab uses your own rates).
 - Chrome Web Store publish — needs your developer account. Replace the placeholder
   green-bolt icons in `extension/icons/` with final artwork first.
 - Real-panel field mapping polish — Meesho changes categories/forms often; test on your

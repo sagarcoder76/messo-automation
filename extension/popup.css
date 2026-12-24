@@ -16,6 +16,13 @@ button.primary {
 }
 button.primary:hover { background: #147a41; }
 button.primary:disabled { background: #94a3b8; cursor: not-allowed; }
+#toggle {
+  width: 100%; margin-top: 8px; background: #f8fafc; color: #1e293b;
+  border: 1px solid #e2e8f0; border-radius: 9px; padding: 9px;
+  font: 700 13px system-ui, sans-serif; cursor: pointer;
+}
+#toggle:hover { background: #eef2f7; }
+#toggle:disabled { opacity: .5; cursor: not-allowed; }
 ol { padding-left: 18px; margin: 12px 0 0; }
 ol li { margin-bottom: 6px; }
 .note { color: #64748b; font-size: 11px; border-top: 1px solid #e2e8f0; padding-top: 9px; }
