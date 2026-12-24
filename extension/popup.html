@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Messo Automation</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="logo">M</div>
+    <div><strong>Messo Automation</strong><small>Meesho capture · autofill · least-price image</small></div>
+  </header>
+  <p id="page-state">Open a Meesho page, then toggle the panel.</p>
+  <button id="toggle" class="primary">⚡ Toggle panel on this page</button>
+  <ol>
+    <li>On <code>supplier.meesho.com</code> → Add Single Catalog, fill once by hand.</li>
+    <li>Panel → <b>Capture this form</b> → name it (one template per category).</li>
+    <li>Next product → <b>Fill</b>. Review, upload photos, press Meesho Submit yourself.</li>
+    <li>Shipping too high? Upload front photo → <b>Least-Price Image Tester</b> in the panel.</li>
+  </ol>
+  <p class="note">Works only on Meesho pages. Templates stay on your computer
+  (<code>chrome.storage.local</code>). Never auto-submits, never touches declared weight.</p>
+  <script src="popup.js"></script>
+</body>
+</html>
