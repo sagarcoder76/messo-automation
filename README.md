@@ -19,6 +19,7 @@ from those 4 products, in simple language) — then use the two tools below.
 | [`extension/`](extension/) | Chrome Extension (Manifest V3) — **combined dashboard** (`extension/dashboard.html`: listing, photo studio, shipping & profit, bulk templates, lens research) + sidebar on `supplier.meesho.com`: **Capture** form → template, **Autofill** next catalog, **Least-Price Image Tester**; Lens card on `meesho.com` product pages |
 | [`extension/test-page/`](extension/test-page/) | Mock Meesho-like form to test safely (see its README for the localhost step) |
 | [`web/index.html`](web/index.html) | Redirect to the combined dashboard (single source of truth inside the extension — one install, one UI) |
+| [`index.html`](index.html) | Public landing **website** (GitHub Pages-ready): features, how-it-works, comparison, install steps & FAQ — links into the dashboard |
 
 ## Quick start — combined dashboard (one tool)
 
@@ -47,6 +48,16 @@ One dashboard, five tabs — the competitors' processes combined:
 
 Installed as an extension, the same dashboard opens from the toolbar popup
 (**🎛 Open Combined Dashboard**) or the Meesho panel sidebar's **🎛 Dashboard** button.
+
+
+**Public website (GitHub Pages):** the root `index.html` is the landing page and the
+dashboard stays at `extension/dashboard.html` inside the same repo — so one codebase
+serves as both site and extension. To publish: merge to `main`, then repo
+**Settings → Pages → Deploy from a branch → `main` / (root)**. Site →
+`https://sagarcoder76.github.io/messo-automation/`, dashboard →
+`https://sagarcoder76.github.io/messo-automation/extension/dashboard.html`.
+(Until this branch merges, Pages from `main` shows the previous version — the landing
+page goes live with the merge.)
 
 ## Quick start — Chrome extension
 

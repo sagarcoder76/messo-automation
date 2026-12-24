@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messo Automation — Photo to Meesho Listing, Autofill &amp; Least-Price Image</title>
+<meta name="description" content="Free combined Meesho seller toolkit: photo to listing, Chrome extension autofill, least-price front-image testing, shipping & profit calculator, bulk templates and lens research. Works in your browser — no server, no auto-submit.">
+<style>
+  :root{
+    --green:#1a9e54; --green-d:#147a41; --dark:#13202b; --amber:#f5a623;
+    --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --bg:#f4f7fa;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  a{color:var(--green-d)}
+  /* nav */
+  .nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;gap:16px;padding:12px 20px;max-width:1120px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--dark);font-weight:800}
+  .brand img{width:34px;height:34px;border-radius:9px}
+  .nav-links{margin-left:auto;display:flex;gap:20px;font-size:14px;font-weight:600}
+  .nav-links a{color:#334155;text-decoration:none}
+  .nav-links a:hover{color:var(--green-d)}
+  @media(max-width:720px){.nav-links a:not(.cta){display:none}}
+  .btn{display:inline-block;border-radius:11px;padding:12px 20px;font-weight:750;font-size:15px;text-decoration:none;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.primary:hover{background:var(--green-d)}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:var(--dark)}
+  .btn.small{padding:8px 14px;font-size:13.5px}
+  /* hero */
+  .hero{background:linear-gradient(125deg,var(--dark) 0%,#1d3a2d 100%);color:#fff;padding:64px 0 56px}
+  .hero h1{font-size:clamp(30px,5vw,50px);line-height:1.12;margin:0 0 14px;max-width:780px}
+  .hero h1 .hl{color:#7ee2a8}
+  .hero p.lead{color:#b7c4d4;font-size:18px;max-width:720px;margin:0 0 24px}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .hstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:9px 14px;font-size:13px;color:#dbe7f3}
+  .hstat b{color:#7ee2a8}
+  /* sections */
+  section{padding:56px 0}
+  .alt{background:var(--bg)}
+  h2{font-size:clamp(24px,3.4vw,34px);color:var(--dark);margin:0 0 8px;line-height:1.2}
+  .sec-sub{color:var(--muted);max-width:720px;margin:0 0 26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+  .feat .ic{font-size:26px;display:block;margin-bottom:8px}
+  .feat b{display:block;color:var(--dark);font-size:16px;margin-bottom:5px}
+  .feat p{margin:0;color:var(--muted);font-size:14px}
+  .feat .from{margin-top:10px;font-size:11.5px;font-weight:700;color:var(--green-d);text-transform:uppercase;letter-spacing:.04em}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+  .step .n{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:grid;place-items:center;margin-bottom:10px}
+  .step b{color:var(--dark)}
+  .step p{color:var(--muted);font-size:14px;margin:6px 0 0}
+  .warnbox{background:#fff7e6;border:1px solid #ffe1a8;color:#7a5200;border-radius:14px;padding:16px 18px;font-size:14.5px;margin-top:18px}
+  .okbox{background:#edfff4;border-color:#b7eccd;color:#14532d}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14.5px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f8fafc;color:var(--dark)}
+  td.us{background:#f2fbf6;font-weight:650}
+  tr:last-child td{border-bottom:none}
+  .tablewrap{overflow-x:auto;border-radius:14px}
+  .install-steps{max-width:760px}
+  .install-steps li{margin-bottom:10px}
+  code{background:#eef2f7;padding:1px 6px;border-radius:6px;font-size:.92em}
+  details{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;color:var(--dark)}
+  details p{color:var(--muted);margin:8px 0 2px;font-size:14.5px}
+  .final{background:linear-gradient(125deg,var(--dark),#1d3a2d);color:#fff;border-radius:20px;padding:38px;text-align:center;margin:70px 0 0}
+  .final h2{color:#fff}
+  .final p{color:#b7c4d4;max-width:640px;margin:8px auto 22px}
+  footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--muted);font-size:13px}
+  .foot-in{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#"><img src="extension/icons/icon128.png" alt="Messo Automation logo"> Messo Automation</a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#compare">Vs others</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/sagarcoder76/messo-automation" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn primary small" href="extension/dashboard.html">Open Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Photo → Meesho listing in minutes. <span class="hl">Everything else autofilled.</span></h1>
+    <p class="lead">One free toolkit combining what ListIQ, SnapSeller, ProfitDekho Lens and SupplierHub do separately — AI listing drafts, a Chrome extension that captures &amp; fills catalog forms, least-price front-image testing, shipping + profit calculator, bulk templates and product research. 100% in your browser. You always press Submit.</p>
+    <div class="hero-ctas">
+      <a class="btn amber" href="extension/dashboard.html">🎛 Open the Dashboard</a>
+      <a class="btn" href="#install">🧩 Install Chrome Extension</a>
+    </div>
+    <div class="hero-stats">
+      <span class="hstat"><b>5-in-1</b> seller toolkit</span>
+      <span class="hstat"><b>₹0</b> core tools — no credits</span>
+      <span class="hstat"><b>On-device</b> — templates &amp; photos stay with you</span>
+      <span class="hstat"><b>No auto-submit</b> — you stay in control</span>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Five tools, one dashboard</h2>
+    <p class="sec-sub">Each tab replaces a paid competitor feature. No sign-up, no server uploads by default.</p>
+    <div class="grid">
+      <div class="feat"><span class="ic">✨</span><b>Create Listing</b><p>Photo + facts → SEO title, description, highlights &amp; keywords with a live score and fix-tips. Offline draft free, or bring your own Gemini key.</p><div class="from">ListIQ-style · photo → listing</div></div>
+      <div class="feat"><span class="ic">📷</span><b>Photo Studio</b><p>Auto-trim borders and generate 8 framing variants on your device (tight crop, pads, square, 4:5, lifestyle backdrop). Download all as one ZIP.</p><div class="from">SnapSeller-style · 1 photo → photoshoot</div></div>
+      <div class="feat"><span class="ic">🚚</span><b>Shipping &amp; Profit</b><p>Live weight slab (dead vs volumetric) plus per-order profit after fees, ads and expected returns — with break-even &amp; target-margin price solvers.</p><div class="from">SupplierHub + ProfitDekho-style</div></div>
+      <div class="feat"><span class="ic">📦</span><b>Bulk &amp; Templates</b><p>Enter GST, HSN, brand and per-size price rows once. Export a template the extension replays on every catalog — or a sizes CSV prep sheet.</p><div class="from">SnapSeller bulk + ProfitDekho Autolist-style</div></div>
+      <div class="feat"><span class="ic">🔎</span><b>Lens Research</b><p>Competitor price/rating snapshot → clearly-labelled estimates with the formula shown. On <code>meesho.com</code> pages the extension Lens does this automatically.</p><div class="from">ProfitDekho Lens-style</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <h2>How the two magic tricks work</h2>
+    <p class="sec-sub">Meesho has no supplier listing API, so — like every tool above — the extension works inside your own logged-in panel, in your browser.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><b>Capture once</b><p>Fill one catalog form by hand on <code>supplier.meesho.com</code>, click <b>Capture</b> in the ⚡ sidebar. Every field, dropdown and size-price row is saved as a template on your computer.</p></div>
+      <div class="step"><div class="n">2</div><b>Autofill every next listing</b><p>Open the next catalog, click <b>Fill</b>. Values replay with React-safe setters, dropdowns match Meesho's exact options, misses are reported. You review, upload photos, press Submit.</p></div>
+      <div class="step"><div class="n">3</div><b>Test the front photo for shipping</b><p>Same product, same weight — only photo framing changes. The tester uploads variants through the real control, reads the panel's “Shipping (added separately)” figure each time, and keeps the lowest.</p></div>
+    </div>
+    <div class="warnbox"><b>Honest shipping note:</b> the panel figure at listing time is an estimate. Final charge is the courier's measured slab — <b>max(dead weight, L×B×H ÷ 5000)</b>. Right-size your polybag, declare the real packed weight, and treat any “guaranteed lowest shipping” claim (any tool's) as a figure to verify in your panel.</div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <h2>Why sellers switch from the credit-based tools</h2>
+    <p class="sec-sub">Same core mechanisms, minus per-listing credits:</p>
+    <div class="tablewrap">
+      <table>
+        <tr><th>Job</th><th>Separate tools charge</th><th>Messo Automation</th></tr>
+        <tr><td>Photo → SEO listing</td><td>ListIQ: plans from ₹199/mo, credits per listing</td><td class="us">Free offline draft · optional BYOK Gemini</td></tr>
+        <tr><td>AI photo variants</td><td>SnapSeller: 1 credit = 1 listing photoshoot</td><td class="us">Free on-device variants + ZIP</td></tr>
+        <tr><td>Form capture &amp; autofill</td><td>ProfitDekho Autolist / SnapSeller: Premium</td><td class="us">Free in the extension, templates on your PC</td></tr>
+        <tr><td>Lowest-shipping photo test</td><td>SupplierHub / SnapSeller Least-Price Image: credits</td><td class="us">Free tester in your panel</td></tr>
+        <tr><td>Profit &amp; slab calculator</td><td>ProfitDekho Premium from ₹229/mo</td><td class="us">Free, with your own rates</td></tr>
+        <tr><td>Where your data lives</td><td>Their servers</td><td class="us">Your browser only</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="alt">
+  <div class="wrap">
+    <h2>Use it as a site, an extension — or both</h2>
+    <p class="sec-sub">Same single codebase. The website dashboard works alone; adding the extension unlocks capture/autofill inside Meesho.</p>
+    <div class="steps">
+      <div class="step"><div class="n">🌐</div><b>Site (no install)</b><p>Open <a href="extension/dashboard.html">the dashboard</a> in any browser: listing drafts, Photo Studio, Shipping &amp; Profit, Bulk builder and Lens Research all work.</p></div>
+      <div class="step"><div class="n">🧩</div><b>Extension (recommended)</b><p>Chrome → <code>chrome://extensions</code> → Developer mode <b>ON</b> → <b>Load unpacked</b> → select the <code>extension/</code> folder from the <a href="https://github.com/sagarcoder76/messo-automation" target="_blank" rel="noopener">GitHub repo</a>. Then open <code>supplier.meesho.com</code>.</p></div>
+      <div class="step"><div class="n">🧪</div><b>Test safely first</b><p>Use the included mock catalog page to practise Capture → Fill → Image Tester before touching your real seller account (steps in the repo).</p></div>
+    </div>
+    <div class="warnbox okbox"><b>Safety promise:</b> never auto-submits a catalog, never changes declared weight/dimensions/category, never needs your Meesho password, and stores templates only on your computer. Review every filled field and image before Meesho's Submit.</div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions sellers ask</h2>
+    <p class="sec-sub">Straight answers:</p>
+    <details><summary>Is it really free?</summary><p>The dashboard and extension features are free and run on your device, so there are no per-listing credits. The only optional cost is if you choose to add your own Gemini API key for AI drafts (Google's free tier works).</p></details>
+    <details><summary>Will it publish listings by itself?</summary><p>No. Autofill prepares the form and reports anything it couldn't fill; the Least-Price Image Tester only changes the front photo when you click it. <b>You</b> check everything and press Meesho's own Submit button.</p></details>
+    <details><summary>Can a photo really change my shipping?</summary><p>At listing time, Meesho's panel does recalculate its “Shipping (added separately)” figure when the front image changes — that's what the tester measures, in your own panel. Final settlement shipping is set from the courier's measured parcel (chargeable weight slab × zone), so always declare honest packed weight and pack snugly.</p></details>
+    <details><summary>Is my data uploaded anywhere?</summary><p>No server by default. Templates live in your browser's local storage; exports are files you download. If you add a Gemini key, photo + facts go only to Google's API, from your browser, using your key.</p></details>
+    <details><summary>Is this affiliated with Meesho?</summary><p>No. Messo Automation is an independent seller-productivity tool, not affiliated with or endorsed by Meesho, Amazon, Flipkart, ListIQ, SnapSeller, ProfitDekho or SupplierHub. Use it on your own account and follow Meesho's current supplier and image guidelines.</p></details>
+    <details><summary>What if Meesho changes its seller panel?</summary><p>Every extension in this category depends on the panel's current form. If a field misses, the sidebar's “Scan fields” diagnostic lists what it can see — that's the report to share for a fix.</p></details>
+
+    <div class="final">
+      <h2>List your next product the fast way</h2>
+      <p>Photo in, listing out. Form captured once, filled forever. Front photo tested until Meesho's own panel shows its lowest shipping figure.</p>
+      <a class="btn amber" href="extension/dashboard.html">🎛 Open the Dashboard — it's free</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>© Messo Automation · Independent tool, not affiliated with Meesho.</span>
+    <span><a href="docs/UNDERSTANDING.md">How the competitor tools work</a> · <a href="https://github.com/sagarcoder76/messo-automation" target="_blank" rel="noopener">GitHub ↗</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
