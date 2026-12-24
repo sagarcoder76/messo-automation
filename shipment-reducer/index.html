@@ -1,551 +1,120 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shipment Reducer — Lowest Meesho Shipping Charge Finder (Free, No Credits)</title>
-<meta name="description" content="Shipment Reducer finds the lowest Meesho shipping estimate for your product in 3 steps: pick a category, upload a photo, get sorted rates. Free and unlimited — no credits, no login. Includes packing optimizer, bulk multi-listing templates and market insights.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shipment Reducer — Category + Photo = Lowest Meesho Shipping (Free)</title>
 <style>
-  :root{
-    --green:#1a9e54; --green-d:#147a41; --green-t:#e9f7ee; --dark:#13202b; --amber:#f5a623;
-    --ink:#1e293b; --muted:#64748b; --line:#e5e9f0; --bg:#fbfcfd; --red:#d64545;
-  }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
-  .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
-  a{color:var(--green-d)}
-  .hidden{display:none!important}
-  /* ---------- top nav ---------- */
-  .topnav{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
-  .topnav-in{display:flex;align-items:center;gap:18px;max-width:1240px;margin:0 auto;padding:10px 18px}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--dark);font-weight:850;font-size:18px}
-  .brand .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--amber));display:grid;place-items:center;flex:none}
-  .brand .logo svg{width:21px;height:21px}
-  .top-links{display:flex;gap:20px;font-size:14.5px;font-weight:600;margin-left:8px}
-  .top-links a{color:#334155;text-decoration:none}
-  .top-links a:hover{color:var(--green-d)}
-  .tools-dd{position:relative}
-  .tools-dd summary{cursor:pointer;list-style:none;color:#334155;font-weight:600;font-size:14.5px}
-  .tools-dd summary::-webkit-details-marker{display:none}
-  .dd-menu{position:absolute;top:calc(100% + 10px);left:0;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 14px 36px rgba(15,23,42,.14);padding:8px;min-width:250px;z-index:40}
-  .dd-menu a{display:block;padding:9px 11px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14px}
-  .dd-menu a:hover{background:var(--green-t)}
-  .dd-menu a small{display:block;color:var(--muted);font-weight:400;font-size:12px}
-  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-  .free-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:22px;padding:6px 13px;font-size:13px;font-weight:700;color:var(--dark);white-space:nowrap}
-  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--amber));display:grid;place-items:center;color:var(--dark);font-weight:850;font-size:13px;flex:none}
-  .btn{display:inline-block;border:1px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:11px;padding:10px 16px;font:750 14px system-ui;cursor:pointer;text-decoration:none}
-  .btn:hover{background:#eef2f7}
-  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
-  .btn.primary:hover{background:var(--green-d)}
-  .btn.amber{background:var(--amber);border-color:var(--amber);color:var(--dark)}
-  .btn.small{padding:7px 12px;font-size:13px}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  @media(max-width:820px){.top-links a:not(.keep){display:none}.tools-dd{display:none}}
-  /* ---------- hero ---------- */
-  .hero{background:linear-gradient(125deg,var(--dark),#17402e);color:#fff;padding:56px 0 48px}
-  .hero h1{font-size:clamp(29px,4.8vw,48px);line-height:1.12;margin:14px 0 13px;max-width:800px}
-  .hero h1 .hl{color:#7ee2a8}
-  .hero p.lead{color:#b7c4d4;font-size:17.5px;max-width:740px;margin:0 0 22px}
-  .hero-badge{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:5px 13px;font-size:12.5px;font-weight:700;color:#cdeeda}
-  .hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-  .hstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:8px 13px;font-size:13px;color:#dbe7f3}
-  .hstat b{color:#7ee2a8}
-  section{padding:52px 0}
-  h2{font-size:clamp(24px,3.4vw,34px);color:var(--dark);margin:0 0 8px;line-height:1.2}
-  .sec-sub{color:var(--muted);max-width:720px;margin:0 0 24px}
-  .alt{background:#f7f9fb}
-  .steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-  .step3{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
-  .step3 .n{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-weight:850;display:grid;place-items:center;margin-bottom:10px}
-  .step3 b{color:var(--dark)}
-  .step3 p{color:var(--muted);font-size:14px;margin:6px 0 0}
-  /* ---------- app shell (screenshot layout) ---------- */
-  .app-section{background:var(--bg);border-top:1px solid var(--line);padding:0}
-  .app-shell{display:flex;max-width:1240px;margin:0 auto;min-height:720px}
-  .sidebar{width:238px;flex:none;border-right:1px solid var(--line);background:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
-  .sidebar h3{margin:2px 10px 0;font-size:15px;color:var(--dark)}
-  .sidebar .switch-sub{margin:0 10px 12px;color:var(--muted);font-size:12px}
-  .tool-btn{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:13px;padding:11px 12px;cursor:pointer;font:inherit;color:var(--ink)}
-  .tool-btn:hover{background:#f4f8f6}
-  .tool-btn.active{background:var(--green-t);border-color:#cdeeda}
-  .tool-btn .tic{width:36px;height:36px;border-radius:10px;background:#eef2f7;display:grid;place-items:center;font-size:18px;flex:none}
-  .tool-btn.active .tic{background:var(--green)}
-  .tool-btn b{display:block;font-size:14px;color:var(--dark);line-height:1.3}
-  .tool-btn small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
-  .new-badge{background:#ffd9a8;color:#8a5200;border-radius:11px;padding:0 7px;font-size:10px;font-weight:850;margin-left:6px;vertical-align:1px}
-  .side-foot{margin-top:auto;padding:12px 10px 2px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
-  .side-foot a{font-weight:650}
-  .app-main{flex:1;min-width:0;padding:20px 26px 40px}
-  .crumb-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .crumb{color:var(--muted);font-size:14px}
-  .crumb b{color:var(--dark)}
-  .crumb-row .right{margin-left:auto;display:flex;gap:8px;align-items:center}
-  .banner{display:flex;gap:12px;background:#e9f9ef;border:1px solid #bfe8cf;border-radius:14px;padding:14px 16px;margin-top:16px}
-  .banner .bic{font-size:19px;flex:none}
-  .banner b{color:#14532d}
-  .banner p{margin:2px 0 0;color:#2c5f43;font-size:13.5px}
-  .banner button{margin-left:auto;background:none;border:none;font-size:17px;color:#4b7a5f;cursor:pointer;flex:none;height:26px}
-  .app-head{display:flex;align-items:flex-start;gap:16px;margin-top:22px;flex-wrap:wrap}
-  .app-head h2{margin:0}
-  .app-head p{color:var(--muted);margin:4px 0 0;font-size:14.5px}
-  .new-wrap{margin-left:auto;background:#edf3ef;border-radius:16px 0 16px 16px;padding:14px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px;box-shadow:0 1px 8px rgba(15,23,42,.04)}
-  .card h3{margin:0 0 4px;color:var(--dark);font-size:17px}
-  .card .sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
-  .stepper{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-  .stepper span{background:#f1f5f9;border:1px solid var(--line);color:#475569;border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:750}
-  .stepper span.on{background:var(--green);border-color:var(--green);color:#fff}
-  label{display:block;font-size:13.5px;font-weight:650;margin:13px 0 4px;color:#334155}
-  input,select{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
-  input:focus,select:focus{outline:2px solid #9adbb5;border-color:var(--green)}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+  header{background:#14532d;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header .logo{font-size:19px;font-weight:850}
+  header .badge-free{background:#fff;color:#14532d;border-radius:16px;padding:3px 11px;font-size:12px;font-weight:800}
+  main{max-width:860px;margin:0 auto;padding:26px 16px 40px}
+  h1{font-size:27px;margin:6px 0 6px;color:#0f172a}
+  .sub{color:#64748b;margin:0 0 18px;font-size:15px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .stepper{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .stepper span{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:750}
+  label{display:block;font-size:14px;font-weight:700;margin:16px 0 6px;color:#334155}
+  label:first-of-type{margin-top:0}
+  select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-  .hint{font-size:12.5px;color:var(--muted);margin:5px 0 0}
-  .drop{border:2px dashed #94a3b8;border-radius:14px;padding:24px;text-align:center;color:var(--muted);background:#f8fafc;cursor:pointer}
-  .drop:hover,.drop.drag{border-color:var(--green);color:var(--dark);background:#f2fbf6}
-  #sr-photo-img{width:100%;max-height:280px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#f8fafc}
-  .btnbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;align-items:center}
-  .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
-  .kv span:first-child{color:var(--muted)}
-  .save-green{color:var(--green-d);font-weight:800}
-  .best-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-  .best-row img{width:104px;height:104px;object-fit:cover;border-radius:13px;border:1px solid var(--line)}
-  .best-price{font-size:34px;font-weight:900;color:var(--dark);line-height:1}
-  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
-  th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
-  th{background:#f8fafc;color:var(--dark)}
-  tr.best-row2 td{background:#f2fbf6;font-weight:650}
-  .vthumb{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
-  .vinit{width:44px;height:44px;border-radius:8px;background:var(--green-t);display:grid;place-items:center;font-weight:850;color:var(--green-d)}
-  .badge{display:inline-block;background:var(--green);color:#fff;border-radius:15px;padding:1px 8px;font-size:10.5px;font-weight:850;margin-left:5px;vertical-align:1px}
-  .panel-input{width:86px;padding:7px 8px;font-size:12.5px}
-  .notice{background:#fff7e6;border:1px solid #ffe1a8;color:#7a5200;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:14px}
-  .verdict{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:13px;background:#edfff4;border:1px solid #b7eccd;color:#14532d}
-  .empty-state{text-align:center;padding:38px 16px 30px}
-  .empty-ic{width:70px;height:70px;margin:0 auto 14px;border-radius:18px;background:#f1f5f9;border:1px solid var(--line);display:grid;place-items:center;font-size:30px;color:#94a3b8}
-  .empty-state b{color:var(--dark);font-size:16px}
-  .empty-state p{color:var(--muted);margin:5px 0 16px;font-size:14px}
-  .hist-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:9px}
-  .hist-item{border:1px solid var(--line);border-radius:13px;padding:11px 13px;display:flex;gap:12px;align-items:center;background:#fff;cursor:pointer;width:100%;text-align:left;font:inherit}
-  .hist-item:hover{border-color:#9adbb5;background:#f7fdf9}
-  .hist-item img{width:46px;height:46px;border-radius:9px;object-fit:cover;border:1px solid var(--line);flex:none}
-  .hist-item .hm{flex:1;min-width:0}
-  .hist-item b{display:block;font-size:13.5px;color:var(--dark)}
-  .hist-item small{color:var(--muted);font-size:12px}
-  .hist-price{font-weight:850;color:var(--green-d);font-size:16px;white-space:nowrap}
-  .sizes{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-  .size-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-weight:650;font-size:13px;cursor:pointer;background:#f8fafc}
-  .size-chip input{width:auto;margin:0;padding:0}
-  .gridtable input{padding:7px 8px;border-radius:7px}
-  .tablewrap{overflow-x:auto}
-  .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-  .price-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
-  .price-card.hot{border-color:var(--green);box-shadow:0 0 0 2px #9adbb5}
-  .price-card .amt{font-size:32px;font-weight:900;color:var(--dark)}
-  .price-card ul{padding-left:18px;color:var(--muted);font-size:14px}
-  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--dark);color:#fff;border-radius:12px;padding:12px 18px;font:600 13px system-ui;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:all .25s ease;z-index:99;max-width:92vw;text-align:center}
-  .toast.show{transform:translate(-50%,0);opacity:1}
-  footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--muted);font-size:13px}
-  .foot-in{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
-  @media(max-width:900px){
-    .app-shell{flex-direction:column}
-    .sidebar{width:100%;flex-direction:row;overflow-x:auto;align-items:center;padding:10px 12px;border-right:none;border-bottom:1px solid var(--line)}
-    .sidebar h3,.sidebar .switch-sub,.side-foot{display:none}
-    .tool-btn{flex:none;width:auto}
-    .tool-btn small{display:none}
-    .app-main{padding:16px 14px 34px}
-    .new-wrap{margin-left:0}
-  }
+  @media(max-width:560px){.row2{grid-template-columns:1fr}}
+  .hint{font-size:13px;color:#64748b;margin:8px 0 0}
+  .drop{border:2px dashed #94a3b8;border-radius:14px;padding:34px 18px;text-align:center;cursor:pointer;background:#f8fafc;font-size:15px}
+  .drop:hover,.drop.drag{border-color:#16a34a;background:#f0fdf4}
+  #photoImg{max-width:100%;max-height:300px;border-radius:12px;margin-top:12px;display:block}
+  .notice{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;border-radius:12px;padding:13px 15px;font-size:14px;margin-top:16px;line-height:1.5}
+  .btn{background:#fff;border:1px solid #cbd5e1;color:#1e293b;border-radius:11px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn.primary{background:#16a34a;border-color:#16a34a;color:#fff}
+  .btn.primary:hover{background:#15803d}
+  .btn.amber{background:#f59e0b;border-color:#f59e0b;color:#fff}
+  .btn.small{padding:7px 12px;font-size:13px;border-radius:9px}
+  .btnbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .hidden{display:none!important}
+  .best-row{display:flex;gap:18px;align-items:center;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin:14px 0;flex-wrap:wrap}
+  .best-row img{width:110px;height:110px;object-fit:cover;border-radius:12px;background:#fff}
+  .best-price{font-size:36px;font-weight:900;line-height:1.1}
+  .save-green{color:#15803d;font-weight:800;font-size:19px}
+  .vrow{display:flex;gap:12px;align-items:center;border:1px solid #e2e8f0;border-radius:12px;padding:11px 13px;margin-top:9px;background:#fff}
+  .vrow.best{background:#f0fdf4;border-color:#86efac}
+  .vrow img{width:54px;height:54px;object-fit:cover;border-radius:9px;background:#f1f5f9;flex:none}
+  .vrow .rank{font-weight:850;color:#64748b;width:30px;flex:none}
+  .vrow .vlab{flex:1;min-width:130px}
+  .vrow .vlab small{display:block;color:#64748b}
+  .vrow .vprice{font-weight:850;font-size:17px;white-space:nowrap}
+  .badge{display:inline-block;background:#16a34a;color:#fff;border-radius:13px;padding:2px 9px;font-size:11px;font-weight:850;margin-left:7px;vertical-align:2px}
+  footer{max-width:860px;margin:0 auto;padding:0 16px 34px;color:#64748b;font-size:13px;text-align:center;line-height:1.6}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#0f172a;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:650;transition:transform .25s;z-index:99;max-width:90vw;text-align:center}
+  #toast.show{transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
-
-<!-- ================= TOP NAV ================= -->
-<header class="topnav">
-  <div class="topnav-in">
-    <a class="brand" href="#top">
-      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h13v9H1z"/><path d="M14 11h4l3 3v3h-7z"/><circle cx="6" cy="19" r="1.8"/><circle cx="17.5" cy="19" r="1.8"/></svg></span>
-      Shipment Reducer
-    </a>
-    <nav class="top-links">
-      <a href="#top">Home</a>
-      <a href="#pricing">Plans</a>
-      <details class="tools-dd keep" id="tools-dd">
-        <summary>Tools ▾</summary>
-        <div class="dd-menu">
-          <a href="#analyser" data-goto-tool="analyser">🚚 Shipment Analyser<small>Find lowest shipping rate</small></a>
-          <a href="#analyser" data-goto-tool="multi">▦ Multi-Listing<small>Bulk catalog builder</small></a>
-          <a href="#analyser" data-goto-tool="insights">📈 Meesho Insights <span class="new-badge">NEW</span><small>Market trends &amp; analytics</small></a>
-        </div>
-      </details>
-    </nav>
-    <div class="top-right">
-      <span class="free-pill">★ ∞ Free · No credits</span>
-      <span class="avatar" title="No login needed">SR</span>
-    </div>
-  </div>
+<header>
+  <span class="logo">🚚 Shipment Reducer</span>
+  <span class="badge-free">100% Free · No Login · Unlimited</span>
 </header>
+<main>
+  <h1>Category + Photo = Lowest Shipping</h1>
+  <p class="sub">Meesho wali category chuno, product photo daalo — tool changed image bana kar sabse kam shipping dikhayega.</p>
 
-<!-- ================= HERO ================= -->
-<div class="hero" id="top">
-  <div class="wrap">
-    <span class="hero-badge">⭐ Meesho sellers ke liye · 100% FREE — koi credit nahi, koi login nahi</span>
-    <h1>The Smartest Way to <span class="hl">Lowest Meesho Shipping</span> — 3 Steps Me</h1>
-    <p class="lead">Category chuno, product photo upload karo, aur sorted rates me sabse kam shipping estimate pao — packing optimizer aur panel-verification log ke saath. SupplierHub jaisa flow, bina credits ke.</p>
-    <div class="btnbar" style="margin-top:0">
-      <button class="btn amber js-new" type="button">+ New Request — Shipment Analyser</button>
-      <a class="btn" href="#how" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)">How it works ↓</a>
+  <section class="card" id="formCard">
+    <div class="stepper">
+      <span>Step 1 · Category › Subcategory</span><span>Step 2 · Photo</span><span>&#10003; Lowest Shipping</span>
     </div>
-    <div class="hero-stats">
-      <span class="hstat"><b>Unlimited</b> analyses — ₹0</span>
-      <span class="hstat"><b>11</b> photo variants tested</span>
-      <span class="hstat"><b>Packing Optimizer</b> included</span>
-      <span class="hstat"><b>Browser-based</b> — upload kahin nahi</span>
+
+    <label for="catTop">Step 1 — Category (Meesho subcategory tak chuno)</label>
+    <div class="row2">
+      <div><select id="catTop"></select></div>
+      <div><select id="catSub"></select></div>
     </div>
-  </div>
-</div>
+    <p class="hint">Selected: <b id="catPath">Women › Kurta Sets</b></p>
 
-<section id="how">
-  <div class="wrap">
-    <h2>How It Works</h2>
-    <p class="sec-sub">Three steps to your cheapest rate — bilkul SupplierHub wale flow par, lekin transparent aur free:</p>
-    <div class="steps3">
-      <div class="step3"><div class="n">1</div><b>Pick your Category</b><p>Women / Men / Kids / Home ki subcategory chuno (e.g. Women › Kurta Sets) — sahi category sahi slab deti hai.</p></div>
-      <div class="step3"><div class="n">2</div><b>Upload Product Image</b><p>Sirf product photo upload karo — packed weight/size bharne ki zaroorat nahi. Tool photo ke framing variants banata hai aur har ek ka shipping estimate nikalta hai.</p></div>
-      <div class="step3"><div class="n">3</div><b>Get Lowest Rate Instantly</b><p>Rates sorted lowest → highest milte hain, sabse kam par ★ Lowest badge. Best variant download karke Meesho panel me verify karo.</p></div>
+    <label>Step 2 — Product photo upload karo</label>
+    <div class="drop" id="drop">🖼️ Photo yaha drop karo ya <u>click karke upload karo</u><br><span style="font-size:12.5px;color:#64748b">Saaf front photo best result deti hai · photo tumhare device par hi rehti hai, kahin nahi jati</span></div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <img id="photoImg" class="hidden" alt="Your product photo">
+    <button class="btn small hidden" id="changeBtn" type="button" style="margin-top:10px">↺ Change photo</button>
+
+    <div class="notice">⚡ <b>Weight / length bilkul nahi poochha jayega.</b> Meesho me bhi category select karte hi system product type samajh jata hai — hum bhi tumhari subcategory se typical packed weight aur parcel size <b>auto</b> le lenge. Tumhe bas category + photo dena hai.</div>
+
+    <div class="btnbar">
+      <button class="btn primary" id="analyseBtn" type="button">🔍 Find Lowest Shipping</button>
     </div>
-    <div class="notice">SupplierHub "AI vision se weight verify + all routes compare + cheapest guaranteed" bolta hai aur har lookup par 1 credit leta hai. Hum chhupate kuch nahi: estimate model transparent hai (har card par factor dikhta hai), asli figure Meesho panel ka hi final hai — aur yaha sab **free unlimited** hai, kyunki calculation tumhare browser me hoti hai.</div>
-  </div>
-</section>
+    <p class="hint" id="status">Category chuno + photo upload karo — bas, phir button dabao.</p>
+  </section>
 
-<!-- ================= APP (screenshot layout) ================= -->
-<div class="app-section" id="analyser">
-  <div class="app-shell">
-
-    <aside class="sidebar">
-      <h3>Tools</h3>
-      <p class="switch-sub">Switch between tools</p>
-      <button class="tool-btn active" data-tool-btn="analyser" type="button">
-        <span class="tic">🚚</span>
-        <span><b>Shipping Optimizer</b><small>Find lowest shipping rate</small></span>
-      </button>
-      <button class="tool-btn" data-tool-btn="multi" type="button">
-        <span class="tic">▦</span>
-        <span><b>Multi-Listing</b><small>Bulk catalog builder</small></span>
-      </button>
-      <button class="tool-btn" data-tool-btn="insights" type="button">
-        <span class="tic">📈</span>
-        <span><b>Meesho Insights <span class="new-badge">NEW</span></b><small>Market trends &amp; analytics</small></span>
-      </button>
-      <div class="side-foot">
-        More tools coming soon ✨<br>
-        <a href="../extension/dashboard.html">Panel Autofill extension ↗</a>
+  <section class="card hidden" id="results">
+    <h2 style="margin:0">&#10003; Lowest Shipping Found</h2>
+    <p class="hint" id="autoLine"></p>
+    <div class="best-row">
+      <img id="bestThumb" alt="Lowest shipping image">
+      <div style="flex:1;min-width:200px">
+        <div style="color:#64748b;font-size:12.5px;font-weight:700">&#9733; LOWEST · <span id="bestName">—</span></div>
+        <div class="best-price"><span id="bestPrice">—</span><span style="font-size:14px;color:#64748b;font-weight:600"> /shipment est.</span></div>
+        <div class="hint" id="origLine">—</div>
       </div>
-    </aside>
-
-    <div class="app-main">
-      <div class="crumb-row">
-        <span class="crumb">Home &nbsp;›&nbsp; <b id="sr-crumb">Shipment Analyser</b></span>
-        <div class="right">
-          <span class="free-pill">★ ∞ Free · No credits</span>
-          <button class="btn primary small js-new" type="button">+ New Request</button>
-        </div>
-      </div>
-
-      <!-- ========= TOOL PANEL: SHIPMENT ANALYSER ========= -->
-      <div data-tool-panel="analyser">
-        <div class="banner" id="sr-banner">
-          <span class="bic">💬</span>
-          <div>
-            <b>🎉 Koi credit charge nahi — kabhi bhi.</b>
-            <p>SupplierHub ₹100+ rate par credit refund karta hai; hum charge hi nahi karte. Best estimate jo bhi ho, analysis hamesha free hai — tum bas photo variants test karke Meesho panel me asli lowest rate verify karte ho.</p>
-          </div>
-          <button id="sr-banner-close" type="button" aria-label="Close banner">✕</button>
-        </div>
-
-        <div class="app-head">
-          <div>
-            <h2>Shipment Analyser</h2>
-            <p>Select a category &amp; upload a product image to get the lowest Meesho shipping rate.</p>
-          </div>
-          <div class="new-wrap"><button class="btn primary js-new" type="button">+ New Request</button></div>
-        </div>
-
-        <!-- New Request form (3 steps like SupplierHub) -->
-        <div class="card hidden" id="sr-form">
-          <div class="stepper">
-            <span class="on">Step 1 · Category</span><span class="on">Step 2 · Photo</span><span class="on">&#10003; Lowest Shipping Result</span>
-          </div>
-
-          <label for="sr-cat-top">Step 1 — Product category</label>
-          <div class="row2">
-            <div><select id="sr-cat-top"></select></div>
-            <div><select id="sr-cat-sub"></select></div>
-          </div>
-          <p class="hint">Selected: <b id="sr-cat-path">Women › Kurta Sets</b></p>
-
-          <label>Step 2 — Upload product image</label>
-          <div class="drop" id="sr-drop">🖼️ Product photo yaha drop karo ya <u>click karke upload karo</u><br><span style="font-size:12.5px">Saaf front photo best result deti hai · photo tumhare device par hi rehti hai</span></div>
-          <input type="file" id="sr-file" accept="image/*" hidden>
-          <img id="sr-photo-img" class="hidden" alt="Your product photo">
-          <button class="btn small hidden" id="sr-change-photo" type="button" style="margin-top:8px">↺ Change photo</button>
-
-          <div class="notice" style="margin-top:16px">⚡ <b>Bas 2 steps!</b> Packed weight/size kuch bharna nahi hai — tool tumhari category + photo dekh kar typical packed size auto-estimate karega aur usi par lowest shipping niklega. (SupplierHub bhi yahi flow deta hai.)</div>
-
-          <details id="sr-advanced" style="margin-top:10px">
-            <summary style="cursor:pointer;font-weight:650;font-size:13.5px;color:#334155">Exact estimate chahiye? Apna packed weight/size khud daalo (optional)</summary>
-            <div class="row3">
-              <div><label for="sr-weight">Packed weight (g), asli</label><input id="sr-weight" type="number" min="0" placeholder="300"></div>
-              <div><label for="sr-zone">Zone (average)</label>
-                <select id="sr-zone"><option value="local">Local</option><option value="regional">Regional</option><option value="national">National</option><option value="mix" selected>Mix of all (India average)</option></select></div>
-              <div><label for="sr-orders">Orders/day (optional)</label><input id="sr-orders" type="number" min="0" placeholder="20"></div>
-            </div>
-            <label>Packed parcel size (cm)</label>
-            <div class="row3">
-              <div><input id="sr-len" type="number" min="0" placeholder="Length"></div>
-              <div><input id="sr-wid" type="number" min="0" placeholder="Breadth"></div>
-              <div><input id="sr-hei" type="number" min="0" placeholder="Height"></div>
-            </div>
-            <p class="hint">Chargeable weight = max(asli weight, L×B×H ÷ 5000). Ye details khali rakho ge to category se auto-estimate use hoga. Asli weight hamesha sahi declare karo — kam declare karne se dispute charge lagta hai.</p>
-            <label for="sr-current">Meesho panel me abhi shipping kitna dikha raha hai? (optional ₹)</label>
-            <input id="sr-current" type="number" min="0" placeholder="e.g. 147 — daalo to saving exact panel number se compare hogi">
-          </details>
-
-          <div class="btnbar">
-            <button class="btn primary" id="sr-analyse" type="button">🔍 Find Lowest Rate</button>
-            <button class="btn" id="sr-cancel" type="button">Cancel</button>
-          </div>
-          <p class="hint" id="sr-status">Bas category chuno + photo upload karo, phir Find Lowest Rate dabao — packed weight/size auto-estimate hoga.</p>
-        </div>
-
-        <!-- Results -->
-        <div class="card hidden" id="sr-results">
-          <h3>✓ Analysis Complete</h3>
-          <p class="hint" id="sr-auto-line"></p>
-          <p class="sub"><span id="sr-res-count">—</span> · Sorted lowest · Cheapest: <b id="sr-res-cheapest">—</b> <span style="color:var(--muted)">(estimate — asli figure panel me verify karo)</span></p>
-          <div class="best-row">
-            <img id="sr-best-thumb" alt="Best variant">
-            <div style="flex:1;min-width:200px">
-              <div style="color:var(--muted);font-size:12.5px">★ LOWEST ESTIMATE · <span id="sr-best-name">—</span></div>
-              <div class="best-price"><span id="sr-best-ship">—</span><span style="font-size:14px;color:var(--muted);font-weight:600"> /shipment est.</span></div>
-              <div class="hint">Original photo est: <b id="sr-orig-ship">—</b> · Slab: <b id="sr-best-slab">—</b></div>
-            </div>
-            <div style="text-align:right">
-              <div class="hint" style="margin:0">Saving per order (est.)</div>
-              <div class="save-green" style="font-size:20px" id="sr-save-order">—</div>
-              <div class="hint" id="sr-save-month">—</div>
-            </div>
-          </div>
-          <div id="sr-actual-line" class="verdict hidden"></div>
-
-          <div class="tablewrap">
-            <table>
-              <thead><tr><th>#</th><th>Variant</th><th>Slab</th><th>Est. ₹/shipment</th><th>Panel me asli ₹? <span style="font-weight:400">(test karke bharo)</span></th></tr></thead>
-              <tbody id="sr-board"></tbody>
-            </table>
-          </div>
-
-          <div id="sr-packopt" class="hidden">
-            <h3 style="margin-top:20px">📦 Packing Optimizer</h3>
-            <p class="sub">Asal slab kam karne ka pakka tareeka — parcel volume ghatao: har neeche wale slab ke liye target max volume (volumetric = L×B×H ÷ 5 gram).</p>
-            <div class="tablewrap"><table>
-              <thead><tr><th>Target slab</th><th>Max parcel volume</th><th>Volume kitna kam</th><th>Est. shipping</th><th>Saving</th></tr></thead>
-              <tbody id="sr-pack-rows"></tbody>
-            </table></div>
-          </div>
-
-          <div class="notice"><b>Asli lowest confirm karne ke liye:</b> 1) Best variant download karo (ya ZIP) → 2) Meesho supplier panel me catalog banao, ⚡ extension panel → <b>Least-Price Image Tester</b> chalao (<a href="../extension/dashboard.html">extension yaha se install karo</a>) → 3) Panel me jo figure asli me sabse kam aaye, wo upar table me bhar kar Record karo. Weight/category kabhi mat badlo.</div>
-
-          <div class="btnbar">
-            <button class="btn primary" id="sr-download-best" type="button">⬇ Download Best Variant</button>
-            <button class="btn amber" id="sr-download-zip" type="button">⬇ Download All (ZIP)</button>
-            <button class="btn" id="sr-done" type="button">✓ Done — History me saved hai</button>
-          </div>
-        </div>
-
-        <!-- History -->
-        <div id="sr-history-section" style="margin-top:24px">
-          <h3 style="margin:0;color:var(--dark)">Recent History</h3>
-          <p style="color:var(--muted);margin:3px 0 0;font-size:14px">Your past shipping analyses appear here</p>
-          <div class="empty-state" id="sr-history-empty">
-            <div class="empty-ic">🖼️</div>
-            <b>No analyses yet</b>
-            <p>Create your first request to find the lowest shipping rate.</p>
-            <button class="btn primary js-new" type="button">+ New Request</button>
-          </div>
-          <ul class="hist-list" id="sr-history-list"></ul>
-          <div class="btnbar"><button class="btn small hidden" id="sr-clear-history" type="button">🗑 Clear all history</button></div>
-        </div>
-
-        <!-- History detail -->
-        <div class="card hidden" id="sr-detail">
-          <div class="best-row">
-            <img id="sr-detail-thumb" alt="Analysed product">
-            <div style="flex:1;min-width:200px">
-              <h3 id="sr-detail-title" style="margin:0">—</h3>
-              <p class="sub" id="sr-detail-meta" style="margin:4px 0 0">—</p>
-            </div>
-            <button class="btn small" id="sr-detail-close" type="button">✕ Close</button>
-          </div>
-          <div id="sr-detail-body" style="margin-top:10px"></div>
-        </div>
-      </div>
-
-      <!-- ========= TOOL PANEL: MULTI-LISTING ========= -->
-      <div data-tool-panel="multi" class="hidden">
-        <div class="app-head">
-          <div>
-            <h2>Multi-Listing</h2>
-            <p>Build and launch product catalogs on Meesho 10x faster with auto-filled attributes, size variations, and smart field validation.</p>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Catalog Builder</h3>
-          <p class="sub">Ek baar bharo — extension panel me one-click Autofill ke liye template export karo, ya sizes CSV nikalo apne prep ke liye.</p>
-          <label for="ml-name">Template name</label>
-          <input id="ml-name" placeholder="Printed Kurti — Cotton">
-          <div class="row2">
-            <div><label for="ml-cat">Category</label><select id="ml-cat"></select></div>
-            <div><label for="ml-brand">Brand</label><input id="ml-brand" placeholder="No Brand"></div>
-          </div>
-          <div class="row3">
-            <div><label for="ml-gst">GST %</label><input id="ml-gst" type="number" placeholder="5"></div>
-            <div><label for="ml-hsn">HSN code</label><input id="ml-hsn" placeholder="6204"></div>
-            <div><label for="ml-weight">Net weight (g)</label><input id="ml-weight" type="number" placeholder="280"></div>
-          </div>
-          <label>Sizes &amp; variant matrix</label>
-          <div class="sizes" id="ml-sizes"></div>
-          <div class="row2" style="margin-top:8px">
-            <div><input id="ml-custom" placeholder="Custom size e.g. 6-12M"></div>
-            <div><button class="btn" id="ml-add-size" type="button" style="width:100%">+ Add size</button></div>
-          </div>
-          <div class="tablewrap"><table class="gridtable">
-            <thead><tr><th>Size</th><th>Price ₹</th><th>MRP ₹</th><th>Stock</th><th>SKU</th></tr></thead>
-            <tbody id="ml-rows"></tbody>
-          </table></div>
-          <p class="hint" id="ml-validation">Validation: kam se kam ek size me Price bharna zaroori hai export ke liye.</p>
-          <div class="btnbar">
-            <button class="btn primary" id="ml-save" type="button">💾 Save Template</button>
-            <button class="btn" id="ml-export-json" type="button">⬇ Extension JSON</button>
-            <button class="btn" id="ml-export-csv" type="button">⬇ Sizes CSV</button>
-            <label class="btn" for="ml-import" style="margin:0;display:inline-flex;align-items:center">⬆ Import JSON</label>
-            <input type="file" id="ml-import" accept=".json,application/json" hidden>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Saved Templates</h3>
-          <p class="sub">Sirf is browser me save hote hain (localStorage). Extension panel me Import karke seedha Autofill karo.</p>
-          <ul class="hist-list" id="ml-templates"></ul>
-          <p class="hint" id="ml-empty">Abhi koi template nahi hai — upar bhar kar Save dabao.</p>
-        </div>
-      </div>
-
-      <!-- ========= TOOL PANEL: MEESHO INSIGHTS ========= -->
-      <div data-tool-panel="insights" class="hidden">
-        <div class="app-head">
-          <div>
-            <h2>Meesho Insights <span class="new-badge">NEW</span></h2>
-            <p>Market trends &amp; competitor analytics — competitor snapshot daalo, labelled demand estimates pao (formula saath me).</p>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Competitor Snapshot</h3>
-          <p class="sub"><code>meesho.com</code> product page par extension Lens ye data automatic dikhata hai; yaha manually daal sakte ho test ke liye.</p>
-          <label for="in-title">Competitor title</label>
-          <input id="in-title" placeholder="Women Cotton Kurti A-Line Printed">
-          <div class="row2">
-            <div><label for="in-price">Unka price ₹</label><input id="in-price" type="number" min="0" placeholder="299"></div>
-            <div><label for="in-myprice">Tumhara price ₹</label><input id="in-myprice" type="number" min="0" placeholder="349"></div>
-          </div>
-          <div class="row3">
-            <div><label for="in-rating">Avg rating ★</label><input id="in-rating" type="number" min="0" max="5" step="0.1" placeholder="4.1"></div>
-            <div><label for="in-ratings">Rating count</label><input id="in-ratings" type="number" min="0" placeholder="12400"></div>
-            <div><label for="in-age">Listed months ago</label><input id="in-age" type="number" min="0" step="0.5" placeholder="11"></div>
-          </div>
-          <label for="in-mult">Orders-per-rating assumption (×) — default 20</label>
-          <input id="in-mult" type="number" min="1" step="1" value="20">
-          <p class="hint">Har buyer rate nahi karta, isiliye estimates direction ke liye hain — official Meesho data nahi.</p>
-          <div class="btnbar"><button class="btn primary" id="in-btn" type="button">📈 Analyse Snapshot</button></div>
-          <div id="in-out" class="hidden" style="margin-top:8px">
-            <div class="kv"><span>Est. lifetime orders</span><b id="in-orders">—</b></div>
-            <div class="kv"><span>Est. orders / day</span><b id="in-perday">—</b></div>
-            <div class="kv"><span>Est. lifetime revenue</span><b id="in-revenue">—</b></div>
-            <div class="kv"><span>Tumhare price se comparison</span><b id="in-verdict">—</b></div>
-            <p class="hint" id="in-formula"></p>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Research Checklist</h3>
-          <p class="sub">Kisi competitor ko copy karne se pehle ye dekho — phir apni honest listing banao:</p>
-          <ul style="color:var(--muted);font-size:14px;padding-left:18px;margin:0">
-            <li>1★ reviews padho — size/fit/colour ki asal shikayat kya hai?</li>
-            <li>Unki front photo ka framing dekho (compact hai ya spread-out?)</li>
-            <li>Size chart clear hai ya nahi — tumhara better banao (Photo Studio se)</li>
-            <li>Price aisa rakho jo returns ke baad bhi profit de (Shipping &amp; Profit dashboard me check karo)</li>
-          </ul>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- ================= PLANS / PRICING ================= -->
-<section id="pricing">
-  <div class="wrap">
-    <h2>Plans — credits system hi nahi hai</h2>
-    <p class="sec-sub">SupplierHub par har lookup ka 1 credit aur ₹100+ rate par refund ki tension. Yaha calculation tumhare browser me hoti hai, isliye sab unlimited free hai.</p>
-    <div class="pricing-grid">
-      <div class="price-card hot">
-        <b>Shipment Analyser + Tools</b>
-        <div class="amt">₹0 <span style="font-size:14px;color:var(--muted);font-weight:600">/ hamesha free</span></div>
-        <ul>
-          <li>Unlimited shipping analyses — koi credit nahi</li>
-          <li>11 photo variants + sorted leaderboard</li>
-          <li>Packing optimizer + panel verification log</li>
-          <li>Multi-Listing templates + Meesho Insights</li>
-          <li>No login, no card, data tumhare device par</li>
-        </ul>
-        <a class="btn primary" href="#analyser">Start Free Analysis ↑</a>
-      </div>
-      <div class="price-card">
-        <b>Chrome Extension (Panel Autofill)</b>
-        <div class="amt">₹0 <span style="font-size:14px;color:var(--muted);font-weight:600">/ optional</span></div>
-        <ul>
-          <li>Capture → one-click Autofill supplier panel me</li>
-          <li>Least-Price Image Tester (asli panel figure)</li>
-          <li>Product page Lens card</li>
-        </ul>
-        <a class="btn" href="../extension/dashboard.html">Extension Dashboard ↗</a>
-      </div>
-      <div class="price-card">
-        <b>SupplierHub (comparison)</b>
-        <div class="amt" style="font-size:22px;padding-top:8px">Credits based</div>
-        <ul>
-          <li>5 free credits signup par, phir Buy Credits</li>
-          <li>1 credit per successful shipping lookup</li>
-          <li>₹100+ best rate mile to credit refund</li>
-          <li>Multi-Listing 3 credits · Insights 3-day trial</li>
-        </ul>
-        <span class="hint">Humari taraf se koi charge hi nahi — isiliye refund ki tension bhi nahi 😄</span>
+      <div style="text-align:right">
+        <div class="hint" style="margin:0">Saving per order (est.)</div>
+        <div class="save-green" id="savePrice">—</div>
       </div>
     </div>
-  </div>
-</section>
 
-<footer>
-  <div class="wrap foot-in">
-    <span>© Shipment Reducer · Independent tool — SupplierHub/Meesho se affiliated nahi hai. Rates estimates hain; asli figure Meesho panel me verify karo aur hamesha sahi packed weight declare karo.</span>
-    <span><a href="#top">Home</a> · <a href="../index.html">Messo Automation</a> · <a href="../privacy.html">Privacy Policy</a></span>
-  </div>
-</footer>
+    <div id="board"></div>
 
-<div class="toast" id="toast"></div>
+    <div class="notice"><b>Changed image kaise use karein:</b> 1) Sabse kam wali image download karo → 2) Meesho catalog me original photo ki jagah ye changed image lagao → 3) Panel me jo shipping dikhe wahi asli figure hai. Weight/category kabhi mat badlo. (Estimate hai — har listing par panel hi final proof hai.)</div>
 
+    <div class="btnbar">
+      <button class="btn primary" id="dlBest" type="button">⬇ Download Lowest Image</button>
+      <button class="btn amber" id="dlZip" type="button">⬇ Download All Changed Images (ZIP)</button>
+    </div>
+  </section>
+</main>
+<footer>Shipment Reducer — independent free tool. Rates estimates hain; asli packing ka sahi weight hamesha declare karo.</footer>
+<div id="toast"></div>
 <script>
-"use strict";
+(function () {
 /*PURE-START*/
 const MessoPure = (() => {
   let crcTable = null;
@@ -616,77 +185,6 @@ const MessoPure = (() => {
 if (typeof globalThis !== "undefined") globalThis.MessoPure = MessoPure;
 /*PURE-END*/
 
-/* ==================== DOM APP ==================== */
-const $ = (id) => document.getElementById(id);
-const num = (id) => { const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; };
-const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
-let toastTimer = null;
-function toast(msg) {
-  const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
-}
-function saveBlob(blob, name) {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-
-/* ---- tool switching (sidebar + Tools dropdown + New Request) ---- */
-const TOOL_NAMES = { analyser: "Shipment Analyser", multi: "Multi-Listing", insights: "Meesho Insights" };
-function switchTool(id) {
-  if (!TOOL_NAMES[id]) id = "analyser";
-  document.querySelectorAll("[data-tool-btn]").forEach((b) => b.classList.toggle("active", b.dataset.toolBtn === id));
-  document.querySelectorAll("[data-tool-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.toolPanel !== id));
-  $("sr-crumb").textContent = TOOL_NAMES[id];
-  const dd = $("tools-dd"); if (dd) dd.removeAttribute("open");
-}
-document.querySelectorAll("[data-tool-btn]").forEach((b) => b.addEventListener("click", () => switchTool(b.dataset.toolBtn)));
-document.querySelectorAll("[data-goto-tool]").forEach((a) => a.addEventListener("click", () => switchTool(a.dataset.gotoTool)));
-
-function openNewRequest() {
-  switchTool("analyser");
-  $("sr-results").classList.add("hidden");
-  $("sr-detail").classList.add("hidden");
-  const form = $("sr-form");
-  form.classList.remove("hidden");
-  form.scrollIntoView({ behavior: "smooth", block: "start" });
-  setTimeout(() => $("sr-cat-top").focus(), 350);
-}
-document.querySelectorAll(".js-new").forEach((b) => b.addEventListener("click", openNewRequest));
-$("sr-cancel").addEventListener("click", () => {
-  $("sr-form").classList.add("hidden");
-  $("sr-history-section").scrollIntoView({ behavior: "smooth" });
-});
-$("sr-banner-close").addEventListener("click", () => $("sr-banner").classList.add("hidden"));
-
-/* ---- Step 1: category cascade (SupplierHub full-taxonomy style) ---- */
-const CATS = {
-  "Women": ["Kurta Sets", "Kurtis", "Sarees", "Dupattas", "Tops & Tunics", "Dresses", "Bottom Wear", "Ethnic Jewellery"],
-  "Men": ["T-Shirts", "Shirts", "Jeans & Trousers", "Kurta Pyjama", "Watches", "Sports Shoes", "Belts & Wallets"],
-  "Kids": ["Boys Clothing", "Girls Clothing", "Kids Footwear", "Toys", "Baby Care"],
-  "Home & Living": ["Bedsheets & Bedding", "Curtains", "Kitchen Storage", "Cookware", "Home Decor"],
-  "Beauty & Jewellery": ["Makeup", "Skincare", "Jewellery Sets", "Hair Accessories"],
-  "Electronics & Others": ["Mobile Accessories", "Earphones & Audio", "Smart Watches", "Home Appliances", "Other"],
-};
-function fillSubCats() {
-  const top = $("sr-cat-top").value;
-  const sub = $("sr-cat-sub");
-  sub.innerHTML = "";
-  (CATS[top] || []).forEach((c) => { const o = document.createElement("option"); o.textContent = c; sub.appendChild(o); });
-  updateCatPath();
-}
-function updateCatPath() {
-  $("sr-cat-path").textContent = `${$("sr-cat-top").value} › ${$("sr-cat-sub").value}`;
-}
-Object.keys(CATS).forEach((t) => { const o = document.createElement("option"); o.textContent = t; $("sr-cat-top").appendChild(o); });
-$("sr-cat-top").value = "Women";
-fillSubCats();
-$("sr-cat-top").addEventListener("change", fillSubCats);
-$("sr-cat-sub").addEventListener("change", updateCatPath);
-
-/* ---- Auto packed-size profile: SupplierHub-style (category + photo only, koi weight bharna nahi) ---- */
 const CAT_PROFILE = {
   "Women › Kurta Sets": { dead: 350, dims: [30, 24, 7] },
   "Women › Kurtis": { dead: 250, dims: [28, 22, 6] },
@@ -735,31 +233,69 @@ function getCatProfile(top, sub) {
   return CAT_PROFILE[top + " › " + sub] || TOP_PROFILE[top] || { dead: 350, dims: [28, 22, 8] };
 }
 
+/* ===================== APP ===================== */
+const $ = (id) => document.getElementById(id);
+const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function saveBlob(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ---- Step 1: Meesho category > subcategory ---- */
+const CATS = {
+  "Women": ["Kurta Sets", "Kurtis", "Sarees", "Dupattas", "Tops & Tunics", "Dresses", "Bottom Wear", "Ethnic Jewellery"],
+  "Men": ["T-Shirts", "Shirts", "Jeans & Trousers", "Kurta Pyjama", "Watches", "Sports Shoes", "Belts & Wallets"],
+  "Kids": ["Boys Clothing", "Girls Clothing", "Kids Footwear", "Toys", "Baby Care"],
+  "Home & Living": ["Bedsheets & Bedding", "Curtains", "Kitchen Storage", "Cookware", "Home Decor"],
+  "Beauty & Jewellery": ["Makeup", "Skincare", "Jewellery Sets", "Hair Accessories"],
+  "Electronics & Others": ["Mobile Accessories", "Earphones & Audio", "Smart Watches", "Home Appliances", "Other"],
+};
+function fillSubCats() {
+  const top = $("catTop").value;
+  const sub = $("catSub"); sub.innerHTML = "";
+  (CATS[top] || []).forEach((c) => { const o = document.createElement("option"); o.textContent = c; sub.appendChild(o); });
+  updateCatPath();
+}
+function updateCatPath() { $("catPath").textContent = $("catTop").value + " \u203a " + $("catSub").value; }
+Object.keys(CATS).forEach((t) => { const o = document.createElement("option"); o.textContent = t; $("catTop").appendChild(o); });
+$("catTop").value = "Women";
+fillSubCats();
+$("catTop").addEventListener("change", fillSubCats);
+$("catSub").addEventListener("change", updateCatPath);
+
 /* ---- Step 2: photo ---- */
-const srState = { img: null, variants: [], run: null };
+const state = { img: null, variants: [] };
 function loadPhoto(file) {
   if (!file || !file.type.startsWith("image/")) { toast("Image file choose karo."); return; }
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => {
-    srState.img = img;
-    const shown = $("sr-photo-img"); shown.src = url; shown.classList.remove("hidden");
-    $("sr-drop").classList.add("hidden");
-    $("sr-change-photo").classList.remove("hidden");
-    $("sr-status").textContent = `Photo load ho gayi (${img.naturalWidth}×${img.naturalHeight}). ab bas "Find Lowest Rate" dabao — packed size auto-estimate hoga.`;
+    state.img = img;
+    const shown = $("photoImg"); shown.src = url; shown.classList.remove("hidden");
+    $("drop").classList.add("hidden");
+    $("changeBtn").classList.remove("hidden");
+    $("status").textContent = "Photo ready \u2713 \u2014 ab bas Find Lowest Shipping dabao.";
   };
   img.onerror = () => toast("Photo read nahi ho payi.");
   img.src = url;
 }
-$("sr-drop").addEventListener("click", () => $("sr-file").click());
-$("sr-drop").addEventListener("dragover", (e) => { e.preventDefault(); $("sr-drop").classList.add("drag"); });
-$("sr-drop").addEventListener("dragleave", () => $("sr-drop").classList.remove("drag"));
-$("sr-drop").addEventListener("drop", (e) => { e.preventDefault(); $("sr-drop").classList.remove("drag"); if (e.dataTransfer.files && e.dataTransfer.files[0]) loadPhoto(e.dataTransfer.files[0]); });
-$("sr-file").addEventListener("change", () => { if ($("sr-file").files[0]) loadPhoto($("sr-file").files[0]); });
-$("sr-change-photo").addEventListener("click", () => $("sr-file").click());
+$("drop").addEventListener("click", () => $("file").click());
+$("drop").addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("drag"); });
+$("drop").addEventListener("dragleave", () => $("drop").classList.remove("drag"));
+$("drop").addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("drag"); if (e.dataTransfer.files && e.dataTransfer.files[0]) loadPhoto(e.dataTransfer.files[0]); });
+$("file").addEventListener("change", () => { if ($("file").files[0]) loadPhoto($("file").files[0]); });
+$("changeBtn").addEventListener("click", () => $("file").click());
 
+/* ---- Changed images (framing variants) ---- */
 function workingCanvas() {
-  const img = srState.img; if (!img) return null;
+  const img = state.img; if (!img) return null;
   const scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(img.naturalWidth * scale));
@@ -796,462 +332,77 @@ function variantSpecs(base) {
   ];
 }
 
-/* ---- Analyse (SupplierHub flow: category -> photo -> lowest rate; packed size auto) ---- */
-function makeThumb(imgEl) {
-  try {
-    const c = document.createElement("canvas");
-    const s = Math.min(1, 200 / Math.max(imgEl.naturalWidth, imgEl.naturalHeight));
-    c.width = Math.round(imgEl.naturalWidth * s); c.height = Math.round(imgEl.naturalHeight * s);
-    c.getContext("2d").drawImage(imgEl, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", 0.7);
-  } catch (e) { return ""; }
-}
-function renderPackOpt(cw, zone, currentShip, tbodyId, dims) {
-  const rows = $(tbodyId);
-  rows.innerHTML = "";
-  const L = dims ? dims[0] : num("sr-len"), W = dims ? dims[1] : num("sr-wid"), H = dims ? dims[2] : num("sr-hei");
-  const curCm3 = L * W * H;
-  if (!curCm3 || !cw.volumetricG) {
-    rows.innerHTML = '<tr><td colspan="5">Parcel size (L×B×H) daalo — target volume calculate hoga.</td></tr>';
-    return;
-  }
-  const curIdx = MessoPure.slabIndexFor(cw.chargeableG);
-  let any = false;
-  if (curIdx === 0) { rows.innerHTML = '<tr><td colspan="5">Tum pehle se sabse chhote slab me ho 🎉</td></tr>'; return; }
-  MessoPure.SLABS.forEach((slab, i) => {
-    if (i >= curIdx) return;
-    any = true;
-    const feasible = cw.dead <= slab.max;
-    const targetCm3 = slab.max * 5;
-    const ship = MessoPure.slabMid(slab, zone);
-    const saving = currentShip - ship;
-    const cells = [
-      slab.label,
-      feasible ? targetCm3.toLocaleString("en-IN") + " cm³" : "—",
-      feasible ? (curCm3 > targetCm3 ? Math.round((1 - targetCm3 / curCm3) * 100) + "% kam karo" : "Already ≤ target") : "Dead weight (" + cw.dead + "g) hi upar hai",
-      "₹" + Math.round(ship),
-      feasible && saving > 0 ? "₹" + Math.round(saving) + "/order" : "—",
-    ];
-    const tr = document.createElement("tr");
-    cells.forEach((c, j) => {
-      const td = document.createElement("td"); td.textContent = c;
-      if (j === 4 && feasible && saving > 0) td.className = "save-green";
-      tr.appendChild(td);
-    });
-    rows.appendChild(tr);
-  });
-  if (!any) rows.innerHTML = '<tr><td colspan="5">Neeche koi slab nahi bacha — tum already lowest slab par ho 🎉</td></tr>';
-}
-
-function renderBoard(variants, live) {
-  const tbody = $("sr-board");
-  tbody.innerHTML = "";
-  variants.forEach((v, i) => {
-    const tr = document.createElement("tr");
-    if (i === 0) tr.className = "best-row2";
-    const tdRank = document.createElement("td"); tdRank.textContent = "#" + (i + 1);
-    const tdVar = document.createElement("td");
-    const wrap = document.createElement("div");
-    wrap.style.display = "flex"; wrap.style.gap = "10px"; wrap.style.alignItems = "center";
-    if (live && v.url) {
-      const im = document.createElement("img"); im.className = "vthumb"; im.src = v.url; im.alt = v.label; wrap.appendChild(im);
-    } else {
-      const init = document.createElement("div"); init.className = "vinit"; init.textContent = v.label.slice(0, 1); wrap.appendChild(init);
-    }
-    const lab = document.createElement("div");
-    const b = document.createElement("b"); b.textContent = v.label;
-    if (i === 0) { const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = "★ Lowest"; b.appendChild(badge); }
-    const small = document.createElement("small"); small.style.display = "block"; small.style.color = "var(--muted)";
-    small.textContent = "factor ×" + v.factor;
-    lab.append(b, small);
-    wrap.appendChild(lab);
-    tdVar.appendChild(wrap);
-    const tdSlab = document.createElement("td"); tdSlab.textContent = v.est.slabLabel;
-    const tdShip = document.createElement("td"); tdShip.innerHTML = ""; tdShip.textContent = inr(v.est.ship);
-    const tdPanel = document.createElement("td");
-    if (live) {
-      const inp = document.createElement("input");
-      inp.type = "number"; inp.min = "0"; inp.className = "panel-input"; inp.placeholder = "Panel ₹";
-      inp.dataset.actualFor = v.id; if (v.actual != null) inp.value = v.actual;
-      const rec = document.createElement("button");
-      rec.className = "btn small"; rec.textContent = "Record"; rec.dataset.recordFor = v.id; rec.type = "button";
-      tdPanel.append(inp, document.createTextNode(" "), rec);
-    } else {
-      tdPanel.textContent = v.actual != null ? "₹" + Math.round(Number(v.actual)) + " (panel)" : "—";
-    }
-    tr.append(tdRank, tdVar, tdSlab, tdShip, tdPanel);
-    tbody.appendChild(tr);
-  });
-}
-
-function updateActualLine() {
-  const variants = srState.variants;
-  const box = $("sr-actual-line");
-  const recorded = variants.filter((v) => v.actual != null);
-  if (!recorded.length) { box.classList.add("hidden"); return; }
-  const bestA = recorded.reduce((a, b) => (b.actual < a.actual ? b : a));
-  const orig = variants.find((v) => v.id === "original");
-  let txt = `Panel asli best: "${bestA.label}" ₹${Math.round(bestA.actual)} (estimate tha ${inr(bestA.est.ship)}).`;
-  if (orig && orig.actual != null) txt += ` Original ke asli ₹${Math.round(orig.actual)} se asal saving: ₹${Math.round(orig.actual - bestA.actual)}/order.`;
-  box.textContent = txt;
-  box.classList.remove("hidden");
-}
-$("sr-board").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-record-for]");
-  if (!btn) return;
-  const id = btn.dataset.recordFor;
-  const inp = document.querySelector('input[data-actual-for="' + CSS.escape(id) + '"]');
-  const val = parseFloat(inp && inp.value);
-  const v = srState.variants.find((x) => x.id === id);
-  if (!v || isNaN(val)) { toast("Pehle Panel ₹ bharo."); return; }
-  v.actual = val;
-  updateActualLine();
-  /* keep saved history in sync */
-  if (srState.run) {
-    const saved = loadHistory().find((r) => r.id === srState.run.id);
-    if (saved) {
-      const sv = (saved.variants || []).find((x) => x.id === id);
-      if (sv) sv.actual = val;
-      persistHistory(loadHistory());
-    }
-  }
-  toast(`"${v.label}" panel figure save: ₹${Math.round(val)}`);
-});
-
+/* ---- Analyse: category + photo only (weight/length auto from subcategory) ---- */
 async function analyse() {
-  if (!srState.img) { toast("Pehle Step 2 me photo upload karo."); $("sr-drop").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  /* SupplierHub-style flow: packed weight optional hai — khali ho to category se auto-estimate */
-  const profile = getCatProfile($("sr-cat-top").value, $("sr-cat-sub").value);
-  const advDead = num("sr-weight");
-  const advDims = [num("sr-len"), num("sr-wid"), num("sr-hei")];
-  const useAuto = !advDead && !(advDims[0] && advDims[1] && advDims[2]);
-  const dead = advDead || profile.dead;
-  const dims = advDims[0] && advDims[1] && advDims[2] ? advDims : profile.dims.slice();
-  const zone = $("sr-zone").value || "mix";
-  const cw = MessoPure.chargeableWeight(dead, dims[0], dims[1], dims[2]);
-  const status = $("sr-status");
-  status.textContent = "Category match ho gaya ✓ — photo ke framing variants ban rahe hain…";
+  if (!state.img) { toast("Pehle Step 2 me photo upload karo."); $("drop").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  const status = $("status");
+  const profile = getCatProfile($("catTop").value, $("catSub").value);
+  const zone = "mix"; /* India average — user ko zone bhi nahi poochna */
+  const cw = MessoPure.chargeableWeight(profile.dead, profile.dims[0], profile.dims[1], profile.dims[2]);
+  status.textContent = "Category match \u2713 \u2014 photo ki changed images bann rahi hain\u2026";
   await sleep(220);
   const base = workingCanvas();
-  srState.variants = [];
+  state.variants = [];
   for (const spec of variantSpecs(base)) {
     const canvas = spec.make();
     const blob = await cBlob(canvas);
     if (!blob) continue;
     const est = MessoPure.estimateForFactor(cw.dead, cw.volumetricG, FACTORS[spec.id], zone);
-    srState.variants.push({ ...spec, blob, url: URL.createObjectURL(blob), est, factor: FACTORS[spec.id], actual: null });
+    state.variants.push({ id: spec.id, label: spec.label, blob, url: URL.createObjectURL(blob), est, factor: FACTORS[spec.id] });
   }
-  srState.variants.sort((a, b) => a.est.ship - b.est.ship || a.factor - b.factor);
-  const best = srState.variants[0];
-  const orig = srState.variants.find((v) => v.id === "original") || best;
-  status.textContent = "Slabs compare ho gaye ✓ — results neeche hain (lowest pehle).";
+  state.variants.sort((a, b) => a.est.ship - b.est.ship || a.factor - b.factor);
+  const best = state.variants[0];
+  const orig = state.variants.find((v) => v.id === "original") || best;
+  status.textContent = "Ho gaya \u2713 \u2014 neeche sabse kam shipping wali changed image pehle hai.";
 
-  $("sr-form").classList.add("hidden");
-  $("sr-results").classList.remove("hidden");
-  $("sr-detail").classList.add("hidden");
-  $("sr-res-count").textContent = srState.variants.length + " variants analysed";
-  $("sr-res-cheapest").textContent = inr(best.est.ship);
-  $("sr-best-thumb").src = best.url;
-  $("sr-best-name").textContent = best.label;
-  $("sr-best-ship").textContent = inr(best.est.ship);
-  $("sr-best-slab").textContent = best.est.slabLabel;
-  $("sr-orig-ship").textContent = inr(orig.est.ship) + " (" + orig.est.slabLabel + ")";
+  $("autoLine").textContent = "Auto packed size (subcategory se): ~" + profile.dead + " g \u00b7 parcel ~" + profile.dims.join("\u00d7") + " cm \u00b7 India mix rate. Tumhe kuch bharna nahi pada.";
+  $("bestThumb").src = best.url;
+  $("bestName").textContent = best.label;
+  $("bestPrice").textContent = inr(best.est.ship);
+  $("origLine").textContent = "Original photo: " + inr(orig.est.ship) + " (" + orig.est.slabLabel + ") \u00b7 Best slab: " + best.est.slabLabel;
   const saveOrder = orig.est.ship - best.est.ship;
-  $("sr-save-order").textContent = saveOrder > 0 ? inr(saveOrder) : "₹0";
-  const perDay = num("sr-orders");
-  $("sr-save-month").textContent = perDay > 0 ? inr(saveOrder * perDay * 30) + "/month @ " + perDay + "/day" : "monthly bachat: Advanced me orders/day daalo (optional)";
-  renderBoard(srState.variants, true);
-  $("sr-actual-line").classList.add("hidden");
-  renderPackOpt(cw, zone, orig.est.ship, "sr-pack-rows", dims);
-  $("sr-auto-line").textContent = useAuto ? `Auto packed size (category › photo se): ~${dead} g · parcel ~${dims.join("×")} cm · zone: ${zone === "mix" ? "India mix average" : zone}. Exact figure Meesho panel me hi confirm hoga — wahi final hai.` : `Tumhara diya packed size use hua: ${dead} g · ${dims.join("×")} cm · zone: ${zone}.`;
-  $("sr-packopt").classList.remove("hidden");
+  $("savePrice").textContent = saveOrder > 0 ? inr(saveOrder) + "/order" : "\u20b90";
 
-  /* auto-save to Recent History (SupplierHub flow) */
-  const run = {
-    id: "sa_" + Date.now(),
-    dateLabel: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
-    category: `${$("sr-cat-top").value} › ${$("sr-cat-sub").value}`,
-    thumb: makeThumb(srState.img),
-    dead, dims, zone, orders: perDay, auto: useAuto,
-    currentPanel: num("sr-current") || null,
-    variants: srState.variants.map((v) => ({ id: v.id, label: v.label, factor: v.factor, slabLabel: v.est.slabLabel, estShip: Math.round(v.est.ship), actual: null })),
-    origEst: Math.round(orig.est.ship),
-  };
-  srState.run = run;
-  const hist = loadHistory();
-  hist.unshift(run);
-  persistHistory(hist.slice(0, 20));
-  renderHistory();
-  $("sr-results").scrollIntoView({ behavior: "smooth", block: "start" });
-  toast("Analysis complete ✓ History me save ho gaya.");
-}
-$("sr-analyse").addEventListener("click", analyse);
-
-$("sr-download-best").addEventListener("click", () => {
-  const best = srState.variants[0];
-  if (best) saveBlob(best.blob, `shipment-reducer-${best.id}.jpg`);
-});
-$("sr-download-zip").addEventListener("click", async () => {
-  if (!srState.variants.length) return;
-  const files = [];
-  for (const v of srState.variants) files.push({ name: `messo-${v.id}.jpg`, data: new Uint8Array(await v.blob.arrayBuffer()) });
-  saveBlob(new Blob([MessoPure.buildZip(files)], { type: "application/zip" }), "shipment-reducer-variants.zip");
-  toast("ZIP download ho gaya — panel me tester se test karo.");
-});
-$("sr-done").addEventListener("click", () => {
-  $("sr-results").classList.add("hidden");
-  $("sr-form").classList.add("hidden");
-  $("sr-history-section").scrollIntoView({ behavior: "smooth" });
-});
-
-/* ---- Recent History (localStorage) ---- */
-const HIST_KEY = "sr_history_v1";
-function loadHistory() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch (e) { return []; } }
-function persistHistory(list) {
-  try { localStorage.setItem(HIST_KEY, JSON.stringify(list)); }
-  catch (e) {
-    /* quota: strip thumbs and retry once */
-    try { localStorage.setItem(HIST_KEY, JSON.stringify(list.map((r) => ({ ...r, thumb: "" })))); } catch (e2) { /* give up silently */ }
-  }
-}
-function renderHistory() {
-  const runs = loadHistory();
-  const ul = $("sr-history-list");
-  ul.innerHTML = "";
-  $("sr-history-empty").classList.toggle("hidden", runs.length > 0);
-  $("sr-clear-history").classList.toggle("hidden", !runs.length);
-  runs.forEach((r, idx) => {
-    const li = document.createElement("li");
-    const btn = document.createElement("button");
-    btn.className = "hist-item"; btn.type = "button"; btn.dataset.openRun = idx;
-    if (r.thumb) { const im = document.createElement("img"); im.src = r.thumb; im.alt = ""; btn.appendChild(im); }
-    else { const d = document.createElement("div"); d.className = "vinit"; d.textContent = (r.category || "S").slice(0, 1); btn.appendChild(d); }
-    const hm = document.createElement("div"); hm.className = "hm";
-    const b = document.createElement("b"); b.textContent = r.category;
-    const sorted = [...(r.variants || [])].sort((a, b2) => a.estShip - b2.estShip);
-    const best = sorted[0];
-    const bestActual = (r.variants || []).filter((v) => v.actual != null).sort((a, b2) => a.actual - b2.actual)[0];
-    const small = document.createElement("small");
-    small.textContent = `${r.dateLabel} · ${r.dead}g ${r.auto ? "(auto)" : "packed"}` + (bestActual ? ` · panel best ${bestActual.label} ₹${Math.round(bestActual.actual)}` : "");
-    hm.append(b, small);
-    const price = document.createElement("span"); price.className = "hist-price";
-    price.textContent = bestActual ? inr(Number(bestActual.actual)) : (best ? inr(best.estShip) : "—");
-    btn.append(hm, price);
-    li.appendChild(btn);
-    ul.appendChild(li);
+  const board = $("board"); board.innerHTML = "";
+  state.variants.forEach((v, i) => {
+    const row = document.createElement("div"); row.className = "vrow" + (i === 0 ? " best" : "");
+    const rank = document.createElement("span"); rank.className = "rank"; rank.textContent = "#" + (i + 1);
+    const im = document.createElement("img"); im.src = v.url; im.alt = v.label;
+    const lab = document.createElement("div"); lab.className = "vlab";
+    const b = document.createElement("b"); b.textContent = v.label;
+    if (i === 0) { const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = "\u2605 Lowest"; b.appendChild(badge); }
+    const small = document.createElement("small"); small.textContent = v.est.slabLabel + " \u00b7 factor \u00d7" + v.factor;
+    lab.append(b, small);
+    const price = document.createElement("span"); price.className = "vprice"; price.textContent = inr(v.est.ship);
+    const dl = document.createElement("button"); dl.type = "button"; dl.className = "btn small"; dl.textContent = "\u2b07 Image"; dl.dataset.dl = i;
+    row.append(rank, im, lab, price, dl);
+    board.appendChild(row);
   });
+
+  $("results").classList.remove("hidden");
+  $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  toast("Analysis complete \u2713 Sabse kam shipping: " + inr(best.est.ship));
 }
-$("sr-history-list").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-open-run]");
+$("analyseBtn").addEventListener("click", analyse);
+
+$("board").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-dl]");
   if (!btn) return;
-  const run = loadHistory()[parseInt(btn.dataset.openRun, 10)];
-  if (run) openDetail(run);
+  const v = state.variants[parseInt(btn.dataset.dl, 10)];
+  if (v) saveBlob(v.blob, "shipment-reducer-" + v.id + ".jpg");
 });
-function openDetail(run) {
-  $("sr-results").classList.add("hidden");
-  $("sr-form").classList.add("hidden");
-  const detail = $("sr-detail");
-  detail.classList.remove("hidden");
-  $("sr-detail-thumb").src = run.thumb || "";
-  $("sr-detail-thumb").style.display = run.thumb ? "" : "none";
-  $("sr-detail-title").textContent = run.category;
-  const sorted = [...(run.variants || [])].sort((a, b) => a.estShip - b.estShip);
-  const best = sorted[0];
-  const bestActual = (run.variants || []).filter((v) => v.actual != null).sort((a, b) => a.actual - b.actual)[0];
-  $("sr-detail-meta").textContent =
-    `${run.dateLabel} · ${run.dead}g ${run.auto ? "auto-estimated" : "packed"} · ${run.dims.join("×")} cm · zone ${run.zone}` +
-    (best ? ` · Best estimate: ${best.label} ${inr(best.estShip)}` : "") +
-    (bestActual ? ` · Panel best: ${bestActual.label} ₹${Math.round(bestActual.actual)}` : "") +
-    (run.currentPanel ? ` · Panel me pehle: ₹${run.currentPanel}` : "");
-  const body = $("sr-detail-body");
-  body.innerHTML = "";
-  const table = document.createElement("table");
-  table.innerHTML = "<thead><tr><th>#</th><th>Variant</th><th>Slab</th><th>Est. ₹</th><th>Panel asli ₹</th></tr></thead>";
-  const tb = document.createElement("tbody");
-  sorted.forEach((v, i) => {
-    const tr = document.createElement("tr");
-    if (i === 0) tr.className = "best-row2";
-    [String(i + 1), v.label + (i === 0 ? " ★ Lowest" : ""), v.slabLabel, inr(v.estShip), v.actual != null ? "₹" + Math.round(Number(v.actual)) : "—"]
-      .forEach((t) => { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
-    tb.appendChild(tr);
-  });
-  table.appendChild(tb);
-  body.appendChild(table);
-  detail.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-$("sr-detail-close").addEventListener("click", () => $("sr-detail").classList.add("hidden"));
-$("sr-clear-history").addEventListener("click", () => {
-  if (!confirm("Saari shipping history clear kar dein? Ye wapas nahi aayegi.")) return;
-  persistHistory([]);
-  renderHistory();
-  $("sr-detail").classList.add("hidden");
-  toast("History clear ho gayi.");
+$("dlBest").addEventListener("click", () => {
+  const best = state.variants[0];
+  if (best) saveBlob(best.blob, "shipment-reducer-" + best.id + ".jpg");
 });
-
-/* ================= MULTI-LISTING (bulk catalog builder) ================= */
-const mlState = { order: ["S", "M", "L", "XL", "XXL"], checked: new Set(["S", "M", "L", "XL", "XXL"]), rows: {} };
-const ML_KEY = "sr_ml_templates_v1";
-["Women › Kurta Sets", "Women › Sarees", "Women › Kurtis", "Men › T-Shirts", "Men › Shirts", "Kids › Girls Clothing", "Home & Living › Bedsheets & Bedding", "Electronics & Others › Mobile Accessories", "Other"].forEach((c) => {
-  const o = document.createElement("option"); o.textContent = c; $("ml-cat").appendChild(o);
+$("dlZip").addEventListener("click", async () => {
+  if (!state.variants.length) return;
+  const files = [];
+  for (const v of state.variants) files.push({ name: "messo-" + v.id + ".jpg", data: new Uint8Array(await v.blob.arrayBuffer()) });
+  saveBlob(new Blob([MessoPure.buildZip(files)], { type: "application/zip" }), "shipment-reducer-variants.zip");
+  toast("ZIP download ho gaya \u2014 sab changed images andar hain.");
 });
-function mlSku(size) {
-  const base = ($("ml-name").value.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 16)) || "ITEM";
-  return `${base}-${size}`;
-}
-function mlEnsure(size) { if (!mlState.rows[size]) mlState.rows[size] = { price: "", mrp: "", stock: "", sku: mlSku(size) }; }
-function mlValidate() {
-  const any = mlState.order.filter((s) => mlState.checked.has(s)).some((s) => (mlState.rows[s] || {}).price);
-  $("ml-validation").textContent = any ? "Validation ✓ — export ready hai." : "Validation: kam se kam ek size me Price bharna zaroori hai export ke liye.";
-  $("ml-validation").style.color = any ? "var(--green-d)" : "";
-  return !!any;
-}
-function mlRenderChips() {
-  const box = $("ml-sizes"); box.innerHTML = "";
-  mlState.order.forEach((size) => {
-    const lab = document.createElement("label"); lab.className = "size-chip";
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = mlState.checked.has(size);
-    cb.addEventListener("change", () => {
-      if (cb.checked) { mlState.checked.add(size); mlEnsure(size); } else mlState.checked.delete(size);
-      mlRenderRows(); mlValidate();
-    });
-    lab.append(cb, document.createTextNode(size));
-    box.appendChild(lab);
-  });
-}
-function mlRenderRows() {
-  const tbody = $("ml-rows"); tbody.innerHTML = "";
-  mlState.order.filter((s) => mlState.checked.has(s)).forEach((size) => {
-    mlEnsure(size);
-    const row = mlState.rows[size];
-    const tr = document.createElement("tr");
-    const td0 = document.createElement("td"); const b = document.createElement("b"); b.textContent = size; td0.appendChild(b);
-    tr.appendChild(td0);
-    ["price", "mrp", "stock", "sku"].forEach((field) => {
-      const td = document.createElement("td");
-      const inp = document.createElement("input");
-      inp.value = row[field]; inp.dataset.size = size; inp.dataset.field = field;
-      if (field !== "sku") inp.type = "number";
-      td.appendChild(inp); tr.appendChild(td);
-    });
-    tbody.appendChild(tr);
-  });
-}
-$("ml-rows").addEventListener("input", (e) => {
-  const t = e.target;
-  if (t.dataset && t.dataset.size) { mlState.rows[t.dataset.size][t.dataset.field] = t.value; if (t.dataset.field === "price") mlValidate(); }
-});
-$("ml-name").addEventListener("input", debounce(() => mlRenderRows(), 300));
-$("ml-add-size").addEventListener("click", () => {
-  const v = $("ml-custom").value.trim().toUpperCase();
-  if (!v) { toast("Pehle size likho (e.g. 28)."); return; }
-  if (!mlState.order.includes(v)) mlState.order.push(v);
-  mlState.checked.add(v); mlEnsure(v);
-  $("ml-custom").value = "";
-  mlRenderChips(); mlRenderRows();
-});
-function mlBuildTemplate() {
-  const fields = [];
-  const add = (label, value, kind) => { if (value !== "" && value != null) fields.push({ key: label.toLowerCase().replace(/[^a-z0-9]+/g, "_"), label, kind: kind || "text", value: String(value), id: "", name: "", placeholder: "", ariaLabel: "", tag: "input" }); };
-  add("Brand", $("ml-brand").value.trim());
-  add("GST Rate", $("ml-gst").value.trim(), "number");
-  add("HSN Code", $("ml-hsn").value.trim());
-  add("Net Weight", $("ml-weight").value.trim(), "number");
-  const sizeRows = [];
-  mlState.order.filter((s) => mlState.checked.has(s)).forEach((size) => {
-    const r = mlState.rows[size] || {};
-    sizeRows.push({ size, price: r.price || "", mrp: r.mrp || "", stock: r.stock || "", sku: r.sku || "" });
-    add(`Price (${size})`, r.price, "number");
-    add(`MRP (${size})`, r.mrp, "number");
-    add(`Inventory (${size})`, r.stock, "number");
-    add(`SKU (${size})`, r.sku);
-  });
-  return { id: "sr_" + Date.now(), name: $("ml-name").value.trim() || "Multi-Listing template", createdAt: new Date().toISOString(), sourceUrl: location.href, fields, _meta: { category: $("ml-cat").value, sizes: sizeRows } };
-}
-function mlLoad() { try { return JSON.parse(localStorage.getItem(ML_KEY) || "[]"); } catch (e) { return []; } }
-function mlRenderTemplates() {
-  const list = mlLoad();
-  const ul = $("ml-templates"); ul.innerHTML = "";
-  $("ml-empty").style.display = list.length ? "none" : "";
-  list.forEach((t) => {
-    const li = document.createElement("li");
-    const mid = document.createElement("div"); mid.style.flex = "1"; mid.style.minWidth = "0";
-    const b = document.createElement("b"); b.textContent = t.name;
-    const small = document.createElement("small");
-    small.textContent = `${(t.fields || []).length} fields · ${(t._meta && t._meta.category) || ""} · ${new Date(t.createdAt || Date.now()).toLocaleDateString("en-IN")}`;
-    mid.append(b, small);
-    const dl = document.createElement("button"); dl.className = "btn small"; dl.textContent = "⬇ JSON"; dl.dataset.mlDownload = t.id;
-    const del = document.createElement("button"); del.className = "btn small"; del.textContent = "Delete"; del.dataset.mlDelete = t.id;
-    li.append(mid, dl, del);
-    ul.appendChild(li);
-  });
-}
-$("ml-templates").addEventListener("click", (e) => {
-  const dl = e.target.closest("button[data-ml-download]");
-  const del = e.target.closest("button[data-ml-delete]");
-  const list = mlLoad();
-  if (dl) { const t = list.find((x) => x.id === dl.dataset.mlDownload); if (t) { saveBlob(new Blob([JSON.stringify(t, null, 2)], { type: "application/json" }), "shipment-reducer-template.json"); toast("Template download — extension panel me Import karo."); } }
-  if (del) { localStorage.setItem(ML_KEY, JSON.stringify(list.filter((x) => x.id !== del.dataset.mlDelete))); mlRenderTemplates(); toast("Template deleted."); }
-});
-$("ml-save").addEventListener("click", () => {
-  if (!$("ml-name").value.trim()) { toast("Template name daalo."); return; }
-  if (!mlState.checked.size) { toast("Kam se kam ek size tick karo."); return; }
-  const list = mlLoad(); list.unshift(mlBuildTemplate());
-  localStorage.setItem(ML_KEY, JSON.stringify(list));
-  mlRenderTemplates();
-  toast("Template save ho gaya ✓");
-});
-$("ml-export-json").addEventListener("click", () => {
-  if (!mlValidate()) { toast("Pehle kam se kam ek size ka Price bharo."); return; }
-  saveBlob(new Blob([JSON.stringify(mlBuildTemplate(), null, 2)], { type: "application/json" }), "shipment-reducer-template.json");
-  toast("JSON download — extension panel sidebar me Import → Fill.");
-});
-$("ml-export-csv").addEventListener("click", () => {
-  const rows = [["Size", "Price", "MRP", "Stock", "SKU"]];
-  mlState.order.filter((s) => mlState.checked.has(s)).forEach((s) => {
-    const r = mlState.rows[s] || {};
-    rows.push([s, r.price || "", r.mrp || "", r.stock || "", r.sku || ""]);
-  });
-  saveBlob(new Blob([rows.map((r) => r.map(MessoPure.csvEscape).join(",")).join("\n")], { type: "text/csv" }), "shipment-reducer-sizes.csv");
-  toast("CSV download ho gaya.");
-});
-$("ml-import").addEventListener("change", async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    const incoming = [];
-    if (data.fields) incoming.push(data); else Object.values(data).forEach((v) => { if (v && v.fields) incoming.push(v); });
-    if (!incoming.length) throw new Error("Template fields nahi mile is file me.");
-    const list = mlLoad();
-    incoming.forEach((t) => { t.id = t.id || ("imp_" + Date.now()); list.unshift(t); });
-    localStorage.setItem(ML_KEY, JSON.stringify(list));
-    mlRenderTemplates();
-    toast(`Imported ${incoming.length} template(s) ✓`);
-  } catch (err) { toast("Import fail: " + err.message); }
-  e.target.value = "";
-});
-mlRenderChips(); mlRenderRows(); mlValidate(); mlRenderTemplates();
-
-/* ================= MEESHO INSIGHTS ================= */
-$("in-btn").addEventListener("click", () => {
-  const ratings = num("in-ratings"), price = num("in-price"), mult = num("in-mult") || 20;
-  if (!ratings) { toast("Rating count daalo (product page par dikhta hai)."); return; }
-  const orders = Math.round(ratings * mult);
-  const days = num("in-age") * 30;
-  $("in-out").classList.remove("hidden");
-  $("in-orders").textContent = orders.toLocaleString("en-IN");
-  $("in-perday").textContent = days > 0 ? (Math.round((orders / days) * 10) / 10) + "/day" : "— (months daalo)";
-  $("in-revenue").textContent = price ? inr(orders * price) : "—";
-  const mine = num("in-myprice");
-  $("in-verdict").textContent = price && mine
-    ? (mine === price ? `Same price ₹${price}` : mine > price ? `Tum ₹${Math.round(mine - price)} upar ho (₹${mine} vs ₹${price})` : `Tum ₹${Math.round(price - mine)} neeche ho (₹${mine} vs ₹${price})`)
-    : "Tumhara price daalo to comparison dikhega.";
-  $("in-formula").textContent = `Estimate = ${ratings.toLocaleString("en-IN")} ratings × ${mult} (tumhari assumption). Directional hai, official Meesho data nahi.`;
-});
-
-/* init */
-switchTool("analyser");
-renderHistory();
+})();
 </script>
 </body>
 </html>
