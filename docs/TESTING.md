@@ -1,5 +1,7 @@
 # Testing Messo Automation before the Chrome Web Store
 
+> **Bilkul simple step-by-step guide chahiye?** Pehle [`TESTING-STEPS.md`](TESTING-STEPS.md) follow karo (Step 0–12, Hindi+Hinglish labels ke saath). Ye page uska detailed checklist version hai.
+
 **Yes — test everything unpacked first.** Publishing is the *last* step.
 Testing here = load the extension as a developer build in your own Chrome,
 run the checklist below, fix issues, then pack the clean store ZIP.
