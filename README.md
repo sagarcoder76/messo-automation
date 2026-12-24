@@ -83,7 +83,7 @@ Templates live in `chrome.storage.local`. **Export/Import JSON** in the panel ba
 
 ### Test first on the mock page
 
-Follow [`extension/test-page/README.md`](extension/test-page/README.md): temporarily add
+Fastest: `python scripts/make-test-build.py` creates a ready-to-load test build in `dist-test/extension` (localhost-enabled, your real `extension/` untouched) — then follow [`docs/TESTING.md`](docs/TESTING.md) checklist. Or manually: follow [`extension/test-page/README.md`](extension/test-page/README.md) and temporarily add
 `http://localhost:8000/*` to the manifest matches in a *copy* of the extension, load that
 copy unpacked, and practice capture/fill/tester on the mock form (its “panel” prices
 shipping by variant filename: original ₹92 → white-pad-64 ₹55).
