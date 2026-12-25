@@ -34,6 +34,23 @@ button for a one-click demo.
   files, keywords and stats. Copy it or download it as `.md`.
 - **Browse the Output Feed** — every request + output stays on the site;
   click any card to view it again, or delete it.
+- **🎨 Make Image (ChatGPT-style)** — switch the toggle at the top of the form
+  to *Make Image*, describe any picture, pick a size/style, and press
+  **Generate Image**. The picture appears on the site and in the feed
+  (with a thumbnail), ready to download.
+
+## 🎨 Image generation — an honest note about "coming to Arena"
+
+Requests from your public website **cannot** be routed into a chat session on
+Arena.ai (or ChatGPT) — those chats aren't public APIs that a website can
+call. Instead, image generation is built **into this site's own server**:
+
+1. **Real GPT images (like ChatGPT)** — set `OPENAI_API_KEY` and the site uses
+   the OpenAI Images API (`OPENAI_IMAGE_MODEL`, default `gpt-image-1`) to
+   create photo/illustration-style pictures from the prompt.
+2. **Built-in art engine (no key needed)** — a seeded generative poster engine
+   that turns prompt words (robot, ocean, mountain, city, space, coffee…)
+   into artwork instantly and offline. Same prompt → same picture.
 
 ## Supported files
 
@@ -57,8 +74,9 @@ they are noted instead of guessed.
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `3000` | Port the site listens on |
-| `OPENAI_API_KEY` | _(unset)_ | Enables GPT answers when set |
-| `OPENAI_MODEL` | `gpt-4o-mini` | Model used in GPT mode |
+| `OPENAI_API_KEY` | _(unset)_ | Enables GPT answers **and GPT images** when set |
+| `OPENAI_MODEL` | `gpt-4o-mini` | Chat model used in GPT mode |
+| `OPENAI_IMAGE_MODEL` | `gpt-image-1` | Image model used in GPT mode (e.g. `dall-e-3`) |
 | `WEBHOOK_URL` | _(unset)_ | POSTs every new request (prompt + file names + output preview) to this URL — handy to forward requests to the owner, an agent, Zapier/Make, etc. |
 
 ## Deploy
@@ -75,6 +93,7 @@ feed and uploads to survive restarts.
 | Endpoint | Description |
 |---|---|
 | `POST /api/submit` | multipart form: `prompt`, `name`, `title`, `files[]` → returns the request with its AI `output` |
+| `POST /api/generate-image` | JSON `{prompt, name, title, size}` → returns a record with `output.imageUrl`; the picture is served at that URL (`/generated/…`) |
 | `GET /api/requests` | Feed (all past requests + outputs) |
 | `GET /api/requests/:id` | One request with full output |
 | `DELETE /api/requests/:id` | Remove a request from the site |
@@ -86,6 +105,7 @@ feed and uploads to survive restarts.
 server.js            HTTP server + API + storage (data/requests.json)
 server/extract.js    Text extraction from PDF / DOCX / text / code files
 server/ai.js         Built-in AI engine (+ optional OpenAI mode)
+server/image.js      Image generation: GPT images API (+ built-in art engine)
 public/index.html    The site
 public/app.js        Upload (files + folders + drag&drop), submit, feed
 public/style.css

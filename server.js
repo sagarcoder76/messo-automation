@@ -6,6 +6,7 @@ const express = require('express');
 const multer = require('multer');
 const { extractText } = require('./server/extract');
 const { processRequest } = require('./server/ai');
+const { generateImage } = require('./server/image');
 
 const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0';
@@ -15,8 +16,10 @@ const MAX_TEXT_PER_FILE = 120000; // chars fed to the AI per file
 
 const DATA_DIR = path.join(__dirname, 'data');
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
+const IMAGE_DIR = path.join(DATA_DIR, 'images');
 const STORE_PATH = path.join(DATA_DIR, 'requests.json');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+fs.mkdirSync(IMAGE_DIR, { recursive: true });
 
 function loadStore() {
   try {
@@ -63,9 +66,71 @@ app.get('/api/health', (req, res) => {
     ok: true,
     service: 'messo-automation',
     aiMode: process.env.OPENAI_API_KEY ? 'openai' : 'builtin',
+    imageMode: process.env.OPENAI_API_KEY ? 'openai' : 'builtin',
+    imageModel: process.env.OPENAI_API_KEY ? (process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1') : 'messo-builtin-art',
     requests: store.length,
     time: new Date().toISOString(),
   });
+});
+
+// Serve generated images (saved under data/images)
+app.use('/generated', express.static(IMAGE_DIR, { maxAge: '7d' }));
+
+app.post('/api/generate-image', async (req, res) => {
+  try {
+    const prompt = String(req.body?.prompt || '').trim().slice(0, 1000);
+    const name = String(req.body?.name || '').trim().slice(0, 80);
+    const title = String(req.body?.title || '').trim().slice(0, 120);
+    const size = String(req.body?.size || '1024x1024');
+    if (!prompt) return res.status(400).json({ error: 'Write what image you want first — e.g. "a sunset over mountains".' });
+
+    const image = await generateImage(prompt, { size });
+    const id = Date.now().toString(36) + '-' + crypto.randomBytes(3).toString('hex');
+    const fileName = `${id}.${image.ext}`;
+    fs.writeFileSync(path.join(IMAGE_DIR, fileName), image.buffer);
+
+    const record = {
+      id,
+      kind: 'image',
+      createdAt: new Date().toISOString(),
+      name: name || 'Anonymous',
+      title: title || 'AI Image',
+      prompt,
+      files: [],
+      output: {
+        title: 'AI Image',
+        intent: 'image',
+        mode: image.mode,
+        model: image.model,
+        answer: image.description,
+        imageUrl: `/generated/${fileName}`,
+        imageMime: image.mime,
+        revisedPrompt: image.revisedPrompt,
+        size,
+        bullets: [],
+        keywords: [],
+        stats: { files: 0, totalWords: 0, sentences: 0, readingMinutes: 0, keywords: [] },
+        excerpts: [],
+        suggestions: [],
+      },
+      status: 'done',
+    };
+    store.unshift(record);
+    if (store.length > 200) store = store.slice(0, 200);
+    saveStore(store);
+
+    notifyWebhook({
+      event: 'messo.image.created',
+      id, name: record.name, title: record.title, prompt,
+      imageUrl: record.output.imageUrl, mode: image.mode,
+      createdAt: record.createdAt,
+    });
+
+    res.json(record);
+  } catch (err) {
+    console.error('Image generation failed:', err);
+    res.status(500).json({ error: err.message || 'Could not generate the image. Try again.' });
+  }
 });
 
 app.get('/api/requests', (req, res) => {
@@ -124,6 +189,7 @@ app.post('/api/submit', upload.array('files', MAX_FILES), async (req, res) => {
 
     const record = {
       id,
+      kind: 'text',
       createdAt: new Date().toISOString(),
       name: name || 'Anonymous',
       title: title || output.title || 'Untitled request',
@@ -161,4 +227,5 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.listen(PORT, HOST, () => {
   console.log(`Messo Automation running at http://0.0.0.0:${PORT}`);
   console.log(`AI mode: ${process.env.OPENAI_API_KEY ? 'OpenAI (' + (process.env.OPENAI_MODEL || 'gpt-4o-mini') + ')' : 'built-in engine (set OPENAI_API_KEY for GPT)'}`);
+  console.log(`Image mode: ${process.env.OPENAI_API_KEY ? 'OpenAI Images (' + (process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1') + ')' : 'built-in art engine (set OPENAI_API_KEY for GPT images)'}`);
 });

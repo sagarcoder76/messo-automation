@@ -26,14 +26,15 @@
   </header>
 
   <section class="hero">
-    <h2>Drop your files. Write your prompt.<br><span class="grad">Get the AI output right here.</span></h2>
-    <p>Anyone can upload a file or an entire folder, or simply write a prompt.
-       The request is processed automatically and the output appears on this page —
-       and stays in the feed below for everyone to see.</p>
+    <h2>Ask like ChatGPT. Upload files.<br><span class="grad">Even make images — right here.</span></h2>
+    <p>Anyone can upload a file or an entire folder, write a prompt, <b>or switch to
+       🎨 Make Image and describe a picture</b>. The AI processes it automatically and the
+       output (text or image) appears on this page — and stays in the feed below for everyone to see.</p>
     <div class="steps">
       <span class="step"><b>1</b> 📁 Add files / folder (or write a prompt)</span>
-      <span class="step"><b>2</b> 🚀 Submit</span>
-      <span class="step"><b>3</b> ✨ AI output appears on this site</span>
+      <span class="step"><b>2</b> 🎨 Or switch to “Make Image”</span>
+      <span class="step"><b>3</b> 🚀 Submit</span>
+      <span class="step"><b>4</b> ✨ Output / image appears on this site</span>
     </div>
   </section>
 
@@ -43,6 +44,13 @@
       <h3>📝 New Request</h3>
       <p class="sub">Add files or a folder, and/or describe what you want in the prompt. The AI reads your
          material and answers — try <i>"Summarize this"</i>, <i>"What are the deadlines?"</i> or <i>"Write a draft based on these files"</i>.</p>
+
+      <!-- ChatGPT-style mode toggle -->
+      <div class="mode-tabs" role="tablist" aria-label="Mode">
+        <button type="button" class="mode-tab active" id="modeChat" data-mode="chat">💬 Chat &amp; Files</button>
+        <button type="button" class="mode-tab" id="modeImage" data-mode="image">🎨 Make Image</button>
+      </div>
+      <p class="hint" id="modeHint" style="margin-top:8px">💬 <b>Chat mode:</b> upload files/folders or ask anything — output shows on the right.</p>
 
       <div class="row2">
         <div>
@@ -57,7 +65,7 @@
 
       <label class="lab" for="fPrompt">✍️ Write your prompt</label>
       <textarea id="fPrompt" placeholder="Write what you want… e.g.&#10;• Summarize these documents in short&#10;• What are the important dates and tasks?&#10;• Explain this topic in simple words&#10;• Write a draft / message based on these files"></textarea>
-      <div class="hint"><span id="charCount">0</span> characters • You can submit with only a prompt, only files, or both.</div>
+      <div class="hint"><span id="charCount">0</span> characters • <span id="promptHint">You can submit with only a prompt, only files, or both.</span></div>
       <div class="chips" id="promptChips">
         <button type="button" class="chip">Summarize this in short</button>
         <button type="button" class="chip">What are the key points?</button>
@@ -65,7 +73,39 @@
         <button type="button" class="chip">Explain this in simple words</button>
         <button type="button" class="chip">Write a draft based on these files</button>
       </div>
+      <div class="chips" id="imageChips" hidden>
+        <button type="button" class="chip">A cute robot drinking coffee in a busy Indian market at sunset</button>
+        <button type="button" class="chip">Golden sunrise over Himalayan mountains, peaceful lake reflection</button>
+        <button type="button" class="chip">A majestic peacock dancing in the rain, colorful feathers</button>
+        <button type="button" class="chip">Astronaut riding a bicycle on the moon, Earth in the sky</button>
+        <button type="button" class="chip">Cozy coffee shop in Panipat on a rainy evening, warm lights</button>
+      </div>
 
+      <!-- Image options (only in Make Image mode) -->
+      <div id="imageOptions" hidden>
+        <div class="row2">
+          <div>
+            <label class="lab" for="imgSize">🖼️ Image size</label>
+            <select id="imgSize">
+              <option value="1024x1024">⬛ Square (1024×1024)</option>
+              <option value="1792x1024">🗔 Landscape (1792×1024)</option>
+              <option value="1024x1792">📱 Portrait (1024×1792)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lab" for="imgStyle">🎨 Style</label>
+            <select id="imgStyle">
+              <option value="vivid">Vivid / poster</option>
+              <option value="natural">Natural / photo</option>
+              <option value="cartoon">Cartoon</option>
+              <option value="3d">3D render</option>
+            </select>
+          </div>
+        </div>
+        <div class="hint">In GPT mode the style words are added to your prompt for the image model. In built-in mode the artwork is generated from your prompt words (try: ocean, mountain, robot, city, space, sunset…).</div>
+      </div>
+
+      <div id="fileSection">
       <label class="lab">📁 Add files or a whole folder</label>
       <div class="drop" id="dropZone" tabindex="0">
         <div class="big">⬇️</div>
@@ -81,6 +121,7 @@
       </div>
       <ul id="fileList"></ul>
       <div class="hint" id="fileHint">No files added yet.</div>
+      </div><!-- /fileSection -->
 
       <div class="btnrow" style="margin-top:20px">
         <button type="button" class="btn btn-primary" id="submitBtn">🚀 Submit &amp; Get AI Output</button>
@@ -115,8 +156,8 @@
   </section>
 
   <footer>
-    Messo Automation Studio • Built so anyone can send files, folders &amp; prompts — and see AI output on the site.<br>
-    Tip for the owner: set <code>OPENAI_API_KEY</code> on the server to power answers with GPT; without it, the built-in engine answers from your files offline.
+    Messo Automation Studio • Chat &amp; files, plus 🎨 image generation — all displayed on this site.<br>
+    Tip for the owner: set <code>OPENAI_API_KEY</code> on the server to power answers <b>and images</b> with real GPT models (like ChatGPT); without it, built-in engines for text and art work offline.
   </footer>
 </div>
 

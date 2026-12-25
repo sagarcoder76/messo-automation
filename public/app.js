@@ -1,7 +1,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 
-const state = { files: [], currentId: null };
+const state = { files: [], currentId: null, mode: 'chat' };
 let toastTimer = null;
 
 function toast(msg) {
@@ -148,13 +148,42 @@ The announcement message should mention the new dashboard and faster reports.`],
 function updateCharCount() { $('#charCount').textContent = $('#fPrompt').value.length; }
 $('#fPrompt').addEventListener('input', updateCharCount);
 
-$('#promptChips').addEventListener('click', (e) => {
+function chipHandler(e) {
   if (!e.target.classList.contains('chip')) return;
   const ta = $('#fPrompt');
   ta.value = e.target.textContent.trim();
   updateCharCount();
   ta.focus();
-});
+}
+$('#promptChips').addEventListener('click', chipHandler);
+$('#imageChips').addEventListener('click', chipHandler);
+
+/* ---------- Chat / Make Image mode toggle ---------- */
+function setMode(mode) {
+  state.mode = mode;
+  const isImage = mode === 'image';
+  $('#modeChat').classList.toggle('active', !isImage);
+  $('#modeImage').classList.toggle('active', isImage);
+  $('#fileSection').hidden = isImage;
+  $('#imageOptions').hidden = !isImage;
+  $('#promptChips').hidden = isImage;
+  $('#imageChips').hidden = !isImage;
+  $('#fPrompt').placeholder = isImage
+    ? 'Describe the image you want… e.g.\n• A robot drinking coffee in a busy market at sunset\n• Himalayan mountains at sunrise with a lake\n• A cute cat astronaut floating in space'
+    : 'Write what you want… e.g.\n• Summarize these documents in short\n• What are the important dates and tasks?\n• Explain this topic in simple words\n• Write a draft / message based on these files';
+  $('#promptHint').textContent = isImage
+    ? 'Describe any picture — the AI will make it and show it on the right.'
+    : 'You can submit with only a prompt, only files, or both.';
+  $('#modeHint').innerHTML = isImage
+    ? '🎨 <b>Make Image mode:</b> describe a picture, pick a size, and press Generate — the image appears on the right and in the feed.'
+    : '💬 <b>Chat mode:</b> upload files/folders or ask anything — output shows on the right.';
+  $('#submitBtn').textContent = isImage ? '🎨 Generate Image' : '🚀 Submit & Get AI Output';
+  $('#outputSub').textContent = isImage
+    ? 'Describe an image on the left and press Generate — it will appear here instantly.'
+    : 'Your result will be displayed here the moment you submit.';
+}
+$('#modeChat').addEventListener('click', () => setMode('chat'));
+$('#modeImage').addEventListener('click', () => setMode('image'));
 
 /* ---------- markdown (minimal, escaped) ---------- */
 function escapeHtml(s) {
@@ -202,10 +231,45 @@ function recordToMarkdown(rec) {
   return o.answer || '';
 }
 
+function isImageRecord(rec) {
+  return rec.kind === 'image' || !!(rec.output && rec.output.imageUrl);
+}
+
 function showRecord(rec, scroll = true) {
   state.currentId = rec.id;
   const o = rec.output || {};
   $('#outputSub').textContent = `${rec.title || 'AI Output'} • by ${rec.name || 'Anonymous'} • ${new Date(rec.createdAt).toLocaleString()}`;
+
+  /* ----- image output: show the generated picture ----- */
+  if (isImageRecord(rec) && o.imageUrl) {
+    const tags = [
+      `<span class="tag img">🎨 AI Image</span>`,
+      `<span class="tag">${o.mode === 'openai' ? '🤖 GPT image model (' + escapeHtml(o.model || '') + ')' : '🤖 Messo built-in art engine'}</span>`,
+      o.size ? `<span class="tag">${escapeHtml(o.size)}</span>` : '',
+    ].filter(Boolean).join('');
+    $('#outputBody').innerHTML = `
+      <div class="out-actions">
+        <a class="btn btn-ghost" href="${escapeHtml(o.imageUrl)}" download target="_blank" rel="noopener">⬇️ Download image</a>
+        <button class="btn btn-ghost" id="copyImgPromptBtn">📋 Copy prompt</button>
+        <button class="btn btn-accent" id="newBtn">✨ New request</button>
+      </div>
+      <div class="meta">${tags}</div>
+      <img class="gen-img${o.size === '1024x1792' ? ' portrait' : ''}" src="${escapeHtml(o.imageUrl)}" alt="${escapeHtml(rec.prompt || 'Generated image')}">
+      <div class="gen-caption">
+        <b>Prompt:</b> ${escapeHtml(rec.prompt || '')}<br>
+        ${o.revisedPrompt && o.revisedPrompt !== rec.prompt ? `<b>Used by model:</b> ${escapeHtml(o.revisedPrompt)}<br>` : ''}
+        ${escapeHtml(o.answer || '')}
+      </div>`;
+    const copyBtn = $('#copyImgPromptBtn');
+    if (copyBtn) copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(rec.prompt || ''); toast('Prompt copied 📋'); }
+      catch { toast('Copy failed — select the text manually.'); }
+    });
+    $('#newBtn').addEventListener('click', resetComposer);
+    document.querySelectorAll('.req').forEach((el) => el.classList.toggle('active', el.dataset.id === rec.id));
+    if (scroll) $('#outputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
   const tags = [];
   if (o.stats) {
     tags.push(`<span class="tag">📄 ${o.stats.files ?? (rec.files || []).length} file(s)</span>`);
@@ -256,40 +320,73 @@ function resetComposer() {
 /* ---------- submit ---------- */
 $('#submitBtn').addEventListener('click', submitRequest);
 
+const STYLE_WORDS = {
+  vivid: 'vivid colors, dramatic poster style, highly detailed',
+  natural: 'photorealistic, natural light, detailed photograph',
+  cartoon: 'cute cartoon illustration style, bold outlines',
+  '3d': 'beautiful 3D render, Pixar-style lighting',
+};
+
 async function submitRequest() {
   const prompt = $('#fPrompt').value.trim();
-  if (!prompt && !state.files.length) {
+  const isImage = state.mode === 'image';
+  if (!isImage && !prompt && !state.files.length) {
     toast('Add a file/folder or write a prompt first ✍️');
+    $('#fPrompt').focus();
+    return;
+  }
+  if (isImage && !prompt) {
+    toast('Describe the image you want first 🎨');
     $('#fPrompt').focus();
     return;
   }
   const btn = $('#submitBtn');
   btn.disabled = true;
-  btn.textContent = '⏳ AI is reading your files…';
-  $('#outputBody').innerHTML = `<div style="text-align:center;padding:30px 0"><div class="spinner"></div><p style="color:var(--muted);font-weight:600">Reading ${state.files.length} file(s) and generating output…</p></div>`;
+  btn.textContent = isImage ? '🎨 AI is painting your image…' : '⏳ AI is reading your files…';
+  $('#outputBody').innerHTML = `<div style="text-align:center;padding:30px 0"><div class="spinner"></div><p style="color:var(--muted);font-weight:600">${isImage ? 'Painting your image from the prompt…' : `Reading ${state.files.length} file(s) and generating output…`}</p></div>`;
   $('#outputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   try {
-    const fd = new FormData();
-    fd.append('prompt', prompt);
-    fd.append('name', $('#fName').value.trim());
-    fd.append('title', $('#fTitle').value.trim());
-    state.files.forEach((item) => {
-      const rel = item.file.webkitRelativePath || item.file.name;
-      fd.append('files', item.file, rel);
-    });
-    const res = await fetch('/api/submit', { method: 'POST', body: fd });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `Server error (${res.status})`);
+    let data;
+    if (isImage) {
+      const styleWord = STYLE_WORDS[$('#imgStyle').value] || '';
+      const fullPrompt = styleWord ? `${prompt}, ${styleWord}` : prompt;
+      const res = await fetch('/api/generate-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: fullPrompt,
+          name: $('#fName').value.trim(),
+          title: $('#fTitle').value.trim() || 'AI Image',
+          size: $('#imgSize').value,
+        }),
+      });
+      data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Server error (${res.status})`);
+      // Keep the user's own words visible (style words are extra detail for the model)
+      data.prompt = prompt;
+    } else {
+      const fd = new FormData();
+      fd.append('prompt', prompt);
+      fd.append('name', $('#fName').value.trim());
+      fd.append('title', $('#fTitle').value.trim());
+      state.files.forEach((item) => {
+        const rel = item.file.webkitRelativePath || item.file.name;
+        fd.append('files', item.file, rel);
+      });
+      const res = await fetch('/api/submit', { method: 'POST', body: fd });
+      data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Server error (${res.status})`);
+    }
     showRecord(data);
     await loadFeed();
-    toast('Done! 🎉 Your AI output is displayed above and in the feed.');
+    toast(isImage ? 'Your image is ready! 🎨🎉' : 'Done! 🎉 Your AI output is displayed above and in the feed.');
   } catch (err) {
-    $('#outputBody').innerHTML = `<div class="err">⚠️ ${escapeHtml(err.message)}<br><small>Please check the file size (max 30 MB each) and try again.</small></div>`;
+    $('#outputBody').innerHTML = `<div class="err">⚠️ ${escapeHtml(err.message)}<br><small>${isImage ? 'Try a different prompt.' : 'Please check the file size (max 30 MB each) and try again.'}</small></div>`;
     toast('Something went wrong — see the output panel.');
   } finally {
     btn.disabled = false;
-    btn.textContent = '🚀 Submit & Get AI Output';
+    btn.textContent = state.mode === 'image' ? '🎨 Generate Image' : '🚀 Submit & Get AI Output';
   }
 }
 
@@ -309,8 +406,13 @@ async function loadFeed() {
       card.className = 'req' + (rec.id === state.currentId ? ' active' : '');
       card.dataset.id = rec.id;
       const filesTxt = (rec.files || []).slice(0, 3).map((f) => escapeHtml(f.name)).join(', ') + ((rec.files || []).length > 3 ? ` +${rec.files.length - 3} more` : '');
+      const isImg = isImageRecord(rec);
+      const thumb = isImg && rec.output?.imageUrl
+        ? `<img class="thumb" src="${escapeHtml(rec.output.imageUrl)}" alt="${escapeHtml(rec.prompt || 'AI image')}" loading="lazy">`
+        : '';
       card.innerHTML = `
-        <p class="rt">${escapeHtml(rec.title || 'AI Output')}</p>
+        ${thumb}
+        <p class="rt">${isImg ? '🎨 ' : ''}${escapeHtml(rec.title || 'AI Output')}</p>
         <p class="rp">${escapeHtml(rec.prompt || (recordToMarkdown(rec) || '').slice(0, 220))}</p>
         <div class="rm2">
           <span>👤 ${escapeHtml(rec.name || 'Anonymous')}</span>•

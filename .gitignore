@@ -1,5 +1,6 @@
 node_modules/
 data/uploads/
+data/images/
 data/requests.json
 .env
 *.log
