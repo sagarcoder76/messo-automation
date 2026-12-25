@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messo Automation Studio — Upload files or write a prompt, get AI output</title>
+<meta name="description" content="Anyone can add files or a whole folder, or write a prompt — the AI output is displayed right here on the site.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">⚡</div>
+      <div>
+        <h1>Messo Automation Studio</h1>
+        <small>Files + Prompts → AI Output, displayed on this site</small>
+      </div>
+    </div>
+    <nav>
+      <a class="pill" href="#feed">Output Feed</a>
+      <a class="pill solid" href="#studio">New Request ↓</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2>Drop your files. Write your prompt.<br><span class="grad">Get the AI output right here.</span></h2>
+    <p>Anyone can upload a file or an entire folder, or simply write a prompt.
+       The request is processed automatically and the output appears on this page —
+       and stays in the feed below for everyone to see.</p>
+    <div class="steps">
+      <span class="step"><b>1</b> 📁 Add files / folder (or write a prompt)</span>
+      <span class="step"><b>2</b> 🚀 Submit</span>
+      <span class="step"><b>3</b> ✨ AI output appears on this site</span>
+    </div>
+  </section>
+
+  <main class="grid" id="studio">
+    <!-- ============ COMPOSER ============ -->
+    <section class="card">
+      <h3>📝 New Request</h3>
+      <p class="sub">Add files or a folder, and/or describe what you want in the prompt. The AI reads your
+         material and answers — try <i>"Summarize this"</i>, <i>"What are the deadlines?"</i> or <i>"Write a draft based on these files"</i>.</p>
+
+      <div class="row2">
+        <div>
+          <label class="lab" for="fName">Your name</label>
+          <input type="text" id="fName" placeholder="e.g. Sagar" autocomplete="name">
+        </div>
+        <div>
+          <label class="lab" for="fTitle">Title <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+          <input type="text" id="fTitle" placeholder="e.g. Monthly sales report">
+        </div>
+      </div>
+
+      <label class="lab" for="fPrompt">✍️ Write your prompt</label>
+      <textarea id="fPrompt" placeholder="Write what you want… e.g.&#10;• Summarize these documents in short&#10;• What are the important dates and tasks?&#10;• Explain this topic in simple words&#10;• Write a draft / message based on these files"></textarea>
+      <div class="hint"><span id="charCount">0</span> characters • You can submit with only a prompt, only files, or both.</div>
+      <div class="chips" id="promptChips">
+        <button type="button" class="chip">Summarize this in short</button>
+        <button type="button" class="chip">What are the key points?</button>
+        <button type="button" class="chip">List all tasks and deadlines</button>
+        <button type="button" class="chip">Explain this in simple words</button>
+        <button type="button" class="chip">Write a draft based on these files</button>
+      </div>
+
+      <label class="lab">📁 Add files or a whole folder</label>
+      <div class="drop" id="dropZone" tabindex="0">
+        <div class="big">⬇️</div>
+        <p>Drag &amp; drop files or folders here</p>
+        <small>or use the buttons below • TXT, PDF, DOCX, images, code, CSV, ZIP-less… up to 30 MB per file</small>
+      </div>
+      <input type="file" id="fileInput" multiple hidden>
+      <input type="file" id="folderInput" multiple hidden webkitdirectory directory>
+      <div class="btnrow">
+        <button type="button" class="btn btn-ghost" id="pickFilesBtn">📂 Add Files</button>
+        <button type="button" class="btn btn-ghost" id="pickFolderBtn">🗂️ Add Folder</button>
+        <button type="button" class="btn btn-ghost" id="sampleBtn">🧪 Try a sample</button>
+      </div>
+      <ul id="fileList"></ul>
+      <div class="hint" id="fileHint">No files added yet.</div>
+
+      <div class="btnrow" style="margin-top:20px">
+        <button type="button" class="btn btn-primary" id="submitBtn">🚀 Submit &amp; Get AI Output</button>
+      </div>
+      <div class="hint">Your request is saved and its output is published in the feed on this site.</div>
+    </section>
+
+    <!-- ============ OUTPUT ============ -->
+    <section class="card" id="outputCard">
+      <h3>✨ AI Output</h3>
+      <p class="sub" id="outputSub">Your result will be displayed here the moment you submit.</p>
+      <div id="outputBody">
+        <div class="output-empty" id="outputEmpty">
+          <div class="ic">🤖</div>
+          <h4>Nothing here yet</h4>
+          <p>Add a file/folder or write a prompt on the left<br>and press <b>Submit &amp; Get AI Output</b>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FEED ============ -->
+  <section class="feed" id="feed">
+    <div class="feed-head">
+      <div>
+        <h3>📰 Output Feed — all requests on this site</h3>
+        <p>Every submitted request and its AI output. Click any card to view its full output.</p>
+      </div>
+      <button class="btn btn-ghost" id="refreshBtn">↻ Refresh</button>
+    </div>
+    <div id="feedList"><div class="empty-feed">Loading feed…</div></div>
+  </section>
+
+  <footer>
+    Messo Automation Studio • Built so anyone can send files, folders &amp; prompts — and see AI output on the site.<br>
+    Tip for the owner: set <code>OPENAI_API_KEY</code> on the server to power answers with GPT; without it, the built-in engine answers from your files offline.
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
