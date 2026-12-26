@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { all, insert, insertMany, one, update } from './db';
+import { all, insert, insertMany, one, update, upsert } from './db';
 import { dateKey, uid } from './utils';
 
 const samples = [
@@ -43,7 +43,7 @@ export async function seedWorkspace(userId: string) {
   const preference = await one('user_preferences',{user_id:userId});
   if (preference?.settings?.seeded) return;
   const existing = await all('courses',{user_id:userId});
-  if (existing.length) { if (preference) await update('user_preferences',{user_id:userId},{settings:{...preference.settings,seeded:true}}); else await insert('user_preferences',{user_id:userId,settings:{seeded:true}}); return; }
+  if (existing.length) { await upsert('user_preferences',{user_id:userId,settings:{...preference?.settings,seeded:true}},'user_id'); return; }
   const courses: Record<string,unknown>[] = [], modules: Record<string,unknown>[] = [], lessons: Record<string,unknown>[] = [], quizzes: Record<string,unknown>[] = [], questions: Record<string,unknown>[] = [], notes: Record<string,unknown>[] = [], flashcards: Record<string,unknown>[] = [], sessions: Record<string,unknown>[] = [], notifications: Record<string,unknown>[] = [];
   const id = (key:string) => seedId(userId,key);
   const addQuestion = (quizId:string, key:string, question:Record<string,unknown>) => questions.push({id:id(`${quizId}:${key}`),quiz_id:quizId,user_id:userId,...question});
@@ -83,7 +83,7 @@ export async function seedWorkspace(userId: string) {
   await insertMany('lessons',lessons,true);
   await Promise.all([insertMany('quizzes',quizzes,true),insertMany('notes',notes,true),insertMany('flashcards',flashcards,true),insertMany('study_sessions',sessions,true),insertMany('notifications',notifications,true)]);
   await insertMany('quiz_questions',questions,true);
-  if (preference) await update('user_preferences',{user_id:userId},{settings:{...preference.settings,seeded:true}}); else await insert('user_preferences',{user_id:userId,settings:{seeded:true}});
+  await upsert('user_preferences',{user_id:userId,settings:{...preference?.settings,seeded:true}},'user_id');
 }
 
 export async function courseWithProgress(course: any) { const lessons = await all('lessons',{course_id:course.id}); const progress = await all('lesson_progress',{user_id:course.user_id}); const completed = lessons.filter(l=>progress.some(p=>p.lesson_id===l.id && p.completed)).length; return { ...course, total:lessons.length, completed, progress:lessons.length ? Math.round(completed/lessons.length*100) : 0 }; }
