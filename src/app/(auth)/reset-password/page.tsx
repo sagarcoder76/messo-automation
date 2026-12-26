@@ -1,0 +1,6 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { api } from '@/components/providers';
+import { Button, Input } from '@/components/ui';
+export default function ResetPassword(){const params=useSearchParams();const [password,setPassword]=useState('');const [message,setMessage]=useState('');const [error,setError]=useState('');useEffect(()=>{const hash=new URLSearchParams(window.location.hash.slice(1));const token=hash.get('access_token');if(token)api('auth/recover',{method:'POST',body:JSON.stringify({token})}).catch(e=>setError(e.message));},[]);return <div className="auth-card"><h1>A fresh start.</h1><p>Choose a new password for your EasyFlow account.</p><form onSubmit={async e=>{e.preventDefault();try{await api('auth/reset',{method:'POST',body:JSON.stringify({token:params.get('token'),password})});setMessage('Password updated. You can now sign in.');}catch(e){setError((e as Error).message);}}}><div className="field"><label>New password</label><Input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required/></div>{error&&<div className="error-box">{error}</div>}{message&&<div className="info-box">{message}</div>}<Button type="submit" className="full-width">Update password</Button></form></div>;}

@@ -1,0 +1,15 @@
+export type User = { id: string; name: string; email: string | null; role: 'guest' | 'user' | 'admin'; avatar?: string; timezone?: string; daily_goal?: number; language?: string; theme?: string };
+export type Course = { id: string; user_id: string; title: string; description: string; category: string; difficulty: string; duration: number; cover: string; status: string; progress: number; completed: number; total: number; source_url?: string; source_type: string; is_sample: boolean; objectives: string[]; prerequisites: string[]; created_at: string; updated_at: string };
+export type Lesson = { id: string; module_id: string; course_id: string; title: string; content: string; summary: string; order_index: number; duration: number; video_id?: string; start_seconds?: number | null; end_seconds?: number | null; completed: boolean; position: number; resources: string[] };
+export type Module = { id: string; course_id: string; title: string; order_index: number; lessons: Lesson[] };
+export type Question = { id: string; quiz_id: string; type: string; prompt: string; options: string[]; correct_answer: string; explanation: string; concept: string; timestamp?: number | null; points: number };
+export type Quiz = { id: string; course_id: string; lesson_id?: string; title: string; kind: string; questions: Question[] };
+export type Note = { id: string; user_id: string; course_id?: string; lesson_id?: string; title: string; content: string; mode: string; created_at: string; updated_at: string };
+export type Flashcard = { id: string; user_id: string; course_id?: string; front: string; back: string; topic: string; interval: number; ease: number; repetitions: number; due_at: string };
+export type StudySession = { id: string; user_id: string; course_id?: string; lesson_id?: string; title: string; date: string; time: string; duration: number; kind: string; completed: boolean };
+export type Notification = { id: string; user_id: string; title: string; body: string; read: boolean; created_at: string };
+export type Job = { id: string; user_id: string; status: string; progress: number; step: string; error?: string; course_id?: string; input: Record<string, unknown>; created_at: string };
+export type Bootstrap = { user: User; courses: Course[]; sessions: StudySession[]; notifications: Notification[]; stats: Stats; activity: { date: string; minutes: number }[]; integrations: { ai: boolean; youtube: boolean; supabase: boolean; email: boolean }; notes?: Note[] };
+export type Stats = { active: number; minutes: number; completed: number; accuracy: number | null; streak: number; totalCourses: number; certificates: number; dueFlashcards?: number };
+export type Preferences = { level: string; language: string; dailyMinutes: number; targetDate: string; studyDays: string[]; quizDifficulty: string; objectives: string; revisionFrequency: string };
+export const defaultPreferences: Preferences = { level: 'beginner', language: 'English', dailyMinutes: 30, targetDate: '', studyDays: ['Mon','Tue','Wed','Thu','Fri'], quizDifficulty: 'adaptive', objectives: '', revisionFrequency: 'weekly' };

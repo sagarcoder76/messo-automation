@@ -1,0 +1,2 @@
+import { Logo } from '@/components/shell';
+export default function AuthLayout({children}:{children:React.ReactNode}){return <div className="auth-layout"><div className="auth-brand"><Logo light/><div><span className="hero-eyebrow">LEARN SMARTER. FLOW EASIER.</span><h1>Stop watching.<br/>Start learning.</h1><p>Your curiosity deserves a clear path. Turn content into confidence, one lesson at a time.</p></div><small>EasyFlow · Your next breakthrough starts here.</small></div><main className="auth-main">{children}</main></div>;}
