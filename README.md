@@ -38,7 +38,7 @@ Never put secret keys in `NEXT_PUBLIC_*` variables. Only the Supabase URL and an
 ## Supabase setup
 
 1. Create a Supabase project (free tier where eligible).
-2. Run `supabase/migrations/001_easyflow.sql` in the SQL editor, or `supabase db push` with the Supabase CLI. Existing databases should also apply `002_harden_user_role.sql`.
+2. Run `supabase/migrations/001_easyflow.sql` in the SQL editor, or `supabase db push` with the Supabase CLI. Existing databases should also apply `002_harden_user_role.sql` and `003_guest_provisioning.sql`.
 3. Configure email/password and Google OAuth in Supabase Auth. Add your app’s `/auth/callback` URL to allowed redirects.
 4. Set the three Supabase environment variables and `APP_URL`.
 5. Create a `learning-materials` storage bucket if not already created by the migration; it is private and owner-scoped.
