@@ -19,14 +19,17 @@ export async function publicAuthClient() {
 export async function saveRemoteSession(session:{access_token:string;refresh_token?:string},remember=true) { const jar=await cookies(); jar.set('ef_session',session.access_token,{...cookieOptions,maxAge:remember?60*60*24*7:3600}); if(remember&&session.refresh_token) jar.set('ef_refresh',session.refresh_token,{...cookieOptions,maxAge:60*60*24*7}); }
 function guestId(token:string) { const hash=createHash('sha256').update(token).digest('hex'); if (!supabase) { if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) return token; return `${hash.slice(0,8)}-${hash.slice(8,12)}-${hash.slice(12,16)}-${hash.slice(16,20)}-${hash.slice(20,32)}`; } return `${hash.slice(0,8)}-${hash.slice(8,12)}-4${hash.slice(13,16)}-${'89ab'[parseInt(hash[16],16)%4]}${hash.slice(17,20)}-${hash.slice(20,32)}`; }
 async function remoteGuest(token:string):Promise<User> {
-  const id=guestId(token);
+  const id=guestId(token), email=`guest-${id}@example.com`;
   let user=await one('users',{id,role:'guest'});
   if (!user) {
-    const {data,error}=await supabase!.auth.admin.createUser({id,email:`guest-${id}@guests.easyflow.invalid`,password:randomBytes(32).toString('base64url'),email_confirm:true,user_metadata:{name:'Learner'},app_metadata:{easyflow_guest:true}});
-    if (error) { user=await one('users',{id,role:'guest'}); if (!user) throw new Error('Unable to create a guest workspace. Please try again.'); }
-    else if (data.user) { user=await one('users',{id,role:'guest'}); if (!user) { user=await insert('users',{id,name:'Learner',role:'guest'}); await insert('profiles',{id,name:'Learner'}); } }
+    const existing=await one('users',{id});
+    if (existing && existing.email!==email) throw new Error('Unable to create a guest workspace. Please try again.');
+    if (!existing) { const {error}=await supabase!.auth.admin.createUser({id,email,password:randomBytes(32).toString('base64url'),email_confirm:true,user_metadata:{name:'Learner'},app_metadata:{easyflow_guest:true}}); if (error) { const retry=await one('users',{id}); if (!retry || retry.email!==email) throw new Error('Unable to create a guest workspace. Please try again.'); } }
+    user=await one('users',{id});
+    if (user && user.role!=='guest' && user.email===email) user=await update('users',{id},{role:'guest',email:null});
+    if (!user) { user=await insert('users',{id,name:'Learner',role:'guest'}); await insert('profiles',{id,name:'Learner'}); }
   }
-  if (!user) throw new Error('Unable to create a guest workspace. Please try again.');
+  if (!user || user.role!=='guest') throw new Error('Unable to create a guest workspace. Please try again.');
   await seedWorkspace(id);
   return {id:user.id,name:user.name,email:null,role:'guest',...await one('profiles',{id})};
 }
