@@ -32,6 +32,13 @@ Upload the zip at the Chrome Web Store Developer Dashboard (one-time developer r
 3. For each variant, `content-panel.js` assigns the file to the form's `<input type="file">` and fires `input`/`change`, then waits for the shipping figure to change and settle.
 4. Results are ranked by shipping (lowest first). Ties go to the lower **QC risk** (tighter crops get a higher risk number because Meesho image QC can reject them).
 
+### Autolist (v1.0.4)
+
+- Captures **custom dropdowns** (GST, HSN, and similar fields that are not plain `<select>`), not only standard inputs. Labels are found from the text beside each control.
+- Fill selects custom dropdown options by clicking them. If an option is not found, it is reported in the Preview and in the Log.
+- Redesigned panel with a version badge. If the badge does not show 1.0.4, reload the extension at `chrome://extensions` and refresh the Meesho tab.
+- The Log tab lists every field the scan found, so you can send it to get the capture tuned.
+
 ### Autolist (v1.0.3)
 
 - **Auto capture:** scans the whole filled form and lets you choose which fields to save.
