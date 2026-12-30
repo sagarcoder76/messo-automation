@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Messo Automation: Catalog Autofill & Least-Price Image",
   "short_name": "Messo Automation",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Seller toolkit for the Meesho Supplier Panel: save and autofill catalog forms, test front-image variants to find the lowest shipping, and calculate profit. Independent tool, not affiliated with Meesho.",
   "minimum_chrome_version": "110",
   "permissions": ["storage"],

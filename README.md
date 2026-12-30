@@ -32,6 +32,16 @@ Upload the zip at the Chrome Web Store Developer Dashboard (one-time developer r
 3. For each variant, `content-panel.js` assigns the file to the form's `<input type="file">` and fires `input`/`change`, then waits for the shipping figure to change and settle.
 4. Results are ranked by shipping (lowest first). Ties go to the lower **QC risk** (tighter crops get a higher risk number because Meesho image QC can reject them).
 
+### Shipping check (v1.0.2)
+
+- Generate 6, 10 or 20 variations (aspect 1:1, 4:5, 3:4, 5:4, 2:3; margin 3–14%; optional trim; white or off-white background).
+- Each variation is uploaded through the photo input, the panel's shipping figure is read after it settles, and a live progress bar shows the cheapest so far.
+- Results are stamped with the rate, ranked, and shown as the top 6 with Preview, Download and Apply.
+- **Stop** halts the run. The true original photo is always put back.
+- Early stop after 6 checks if every variation gives the same shipping as the original.
+
+Whether a given variation changes the Meesho shipping figure depends on Meesho's own calculation. The tool only reports what the panel shows.
+
 ### What the test showed in practice
 
 On a real product (a 1-jar snack pack), all 9 framings read the same shipping (₹77). The test now stops early after 3 framings when nothing changes, and reports "no framing reduced shipping" instead of picking the original as a "best". A framing counts as a win only if it is strictly cheaper than the original.
