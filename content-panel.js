@@ -340,12 +340,18 @@
 
     const ranked = MA.rank(lastResults);
     const best = ranked[0] || null;
-    renderTable(lastResults, best);
+    const baseline = orig ? orig.shipping : null;
+    // Only a framing that is STRICTLY cheaper than the original counts as a win.
+    const isWin = best && baseline != null && best.shipping < baseline && best.id !== "orig";
+    renderTable(lastResults, isWin ? best : null);
     $("btnRun").disabled = false;
-    $("btnApplyBest").disabled = !best;
-    if (best) {
-      $("lpMsg").textContent = `Best: ${best.label} at ₹${best.shipping}. Original restored. Apply best to use it.`;
-      log(`Best framing: ${best.label} (₹${best.shipping})`);
+    $("btnApplyBest").disabled = !isWin;
+    if (isWin) {
+      $("lpMsg").textContent = `Jeet: ${best.label} se shipping ₹${baseline} → ₹${best.shipping}. Original restored. "Apply best" se use karein, phir khud check karein.`;
+      log(`Best framing: ${best.label} (₹${best.shipping}, was ₹${baseline})`);
+    } else if (baseline != null) {
+      $("lpMsg").textContent = `Koi framing shipping kam nahi kar payi (sab variants ~₹${baseline}). Original photo rakhein. Shipping ka asli lever weight, dimensions aur category hai.`;
+      log(`No framing reduced shipping (baseline ₹${baseline}).`);
     } else {
       $("lpMsg").textContent = "No shipping figure could be read. Set the shipping selector to the element that shows it.";
       log("No shipping value read; check the selector.");
@@ -356,7 +362,10 @@
 
   $("btnApplyBest").addEventListener("click", async () => {
     const best = MA.rank(lastResults)[0];
-    if (!best || !best.url) return;
+    const orig = lastResults.find((r) => r.id === "orig");
+    if (!best || !best.url || best.id === "orig" || !orig || best.shipping >= orig.shipping) {
+      return ($("lpMsg").textContent = "Koi cheap framing nahi mili, original hi rakhein.");
+    }
     const input = findFileInput();
     if (!input) return ($("lpMsg").textContent = "Photo input not found.");
     const blob = await (await fetch(best.url)).blob();

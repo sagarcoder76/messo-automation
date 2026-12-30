@@ -32,6 +32,12 @@ Upload the zip at the Chrome Web Store Developer Dashboard (one-time developer r
 3. For each variant, `content-panel.js` assigns the file to the form's `<input type="file">` and fires `input`/`change`, then waits for the shipping figure to change and settle.
 4. Results are ranked by shipping (lowest first). Ties go to the lower **QC risk** (tighter crops get a higher risk number because Meesho image QC can reject them).
 
+### What the test showed in practice
+
+On a real product (a 1-jar snack pack), all 9 framings read the same shipping (₹77). The test now stops early after 3 framings when nothing changes, and reports "no framing reduced shipping" instead of picking the original as a "best". A framing counts as a win only if it is strictly cheaper than the original.
+
+To reduce shipping, the levers are the **declared packed weight, dimensions and category** (enter real measured values only), not the photo.
+
 ### Honest limits
 
 - **Shipping is not reliably driven by image framing.** Meesho's shipping charge is primarily based on declared weight, dimensions and category. The tester measures what the panel actually shows, so if every variant reads the same number, that is the answer: framing does not help for that product.
