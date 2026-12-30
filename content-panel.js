@@ -60,25 +60,51 @@
     .btns{display:flex;gap:4px;flex-wrap:wrap}
     .btns a,.btns button{font-size:11px;padding:3px 6px;border-radius:5px;border:1px solid #d1d5db;background:#fff;color:#111;text-decoration:none;cursor:pointer}
     .btns button.apply{background:#15803d;color:#fff;border-color:#15803d}
+    .review{border:1px solid #d1d5db;border-radius:8px;padding:8px;margin:8px 0}
+    .fieldrow{display:flex;gap:6px;align-items:flex-start;padding:4px 0;border-bottom:1px solid #f3f4f6;font-size:12px;cursor:pointer}
+    .fieldrow input{margin-top:2px}
+    .fl{font-weight:600}
+    .fv{color:#6b7280;word-break:break-all}
+    .tplrow{display:flex;gap:6px;align-items:center;border:1px solid #e5e7eb;border-radius:8px;padding:6px;margin-bottom:6px}
+    .tplrow .body{flex:1;min-width:0}
+    .plan{font-size:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:6px;margin-top:6px;max-height:220px;overflow:auto}
+    .plan .line{padding:2px 0}
   </style>
   <button class="toggle" id="toggle">Messo ◂</button>
   <div class="panel" id="panel">
     <div class="tabs">
-      <button data-tab="capture" class="on">Autofill</button>
+      <button data-tab="capture" class="on">Autolist</button>
       <button data-tab="least">Shipping check</button>
       <button data-tab="log">Log</button>
     </div>
 
     <div class="tab on" id="tab-capture">
-      <h3>Catalog template</h3>
-      <div class="muted">1) Ek catalog haath se bharein, phir Capture karein. 2) Agle catalog par template chunkar Autofill karein. Submit se pehle sab check karein.</div>
-      <label class="small">Template name (e.g. "Kurti - cotton")</label>
-      <input type="text" id="tplName" placeholder="Kurti - cotton">
-      <button class="act" id="btnCapture">Capture this form</button>
-      <label class="small">Saved templates</label>
-      <select id="tplSelect"></select>
-      <button class="act" id="btnAutofill">Autofill form</button>
-      <button class="act alt" id="btnDeleteTpl">Delete</button>
+      <h3>Autolist</h3>
+      <div class="muted">Ek catalog bharkar template banayein, phir agle catalog mein Fill karein. Submit hum nahi karte. Pehle Preview se check karein.</div>
+      <div class="row" style="margin-top:8px">
+        <div><button class="act" id="btnAuto" style="width:100%">⚡ Auto capture<br><small>Whole form</small></button></div>
+        <div><button class="act alt" id="btnManual" style="width:100%">✋ Manual capture<br><small>Tap fields</small></button></div>
+      </div>
+      <div class="warn" id="manualBar" style="display:none">Manual mode: form ke fields par tap karke select/unselect karein. Is mode mein form ke controls abhi activate nahi honge.
+        <div style="margin-top:6px"><button class="act" id="btnManualDone">Done</button> <button class="act alt" id="btnManualCancel">Cancel</button></div>
+      </div>
+      <div id="capPanel" class="review" style="display:none">
+        <label class="small">Template name</label>
+        <input type="text" id="tplName" placeholder="Ladies watch">
+        <div class="muted" id="capCount"></div>
+        <div id="capList"></div>
+        <button class="act" id="btnSaveTpl">Save template</button>
+        <button class="act alt" id="btnCancelCap">Cancel</button>
+      </div>
+      <h3>Saved templates (<span id="tplCount">0</span>)</h3>
+      <label class="small"><input type="checkbox" id="capOverwrite"> Pehle se bhare fields bhi overwrite karein</label>
+      <div id="tplList"></div>
+      <div id="planBox" class="plan" style="display:none"></div>
+      <div class="row" style="margin-top:6px">
+        <div><button class="act alt" id="btnExport">Export JSON</button></div>
+        <div><button class="act alt" id="btnImport">Import JSON</button></div>
+      </div>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
       <div class="muted" id="capMsg"></div>
     </div>
 
@@ -134,16 +160,18 @@
   );
 
   // =========================================================
-  // 1. CAPTURE / AUTOFILL
+  // 1. AUTOLIST (auto capture, manual capture, preview, fill, templates)
   // =========================================================
   const SKIP_TYPES = ["file", "password", "hidden", "submit", "button", "checkbox", "radio", "search"];
   const norm = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+  // These differ per product, so they are OFF by default when capturing.
+  const OFF_BY_DEFAULT = /price|sku|stock|quantity|qty|mrp|weight|dimension|length|width|breadth|height|image|photo|size/i;
+  const setCap = (t) => ($("capMsg").textContent = t);
 
   function labelOf(el) {
     const fromLabel = el.labels && el.labels[0] && el.labels[0].innerText;
-    return fromLabel || el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.name || el.id || "";
+    return (fromLabel || el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.name || el.id || "").trim();
   }
-
   function visibleFields() {
     return [...document.querySelectorAll("input, select, textarea")].filter(
       (el) =>
@@ -154,6 +182,8 @@
         !el.readOnly
     );
   }
+  const readValue = (el) => (el.tagName === "SELECT" ? (el.options[el.selectedIndex] || {}).text || "" : el.value || "");
+  const hasValue = (el) => (el.tagName === "SELECT" ? el.selectedIndex > 0 : (el.value || "").trim() !== "");
 
   function setValue(el, value) {
     if (el.tagName === "SELECT") {
@@ -171,67 +201,327 @@
     return true;
   }
 
-  async function refreshTemplates(selectName) {
-    const all = await store.get("maTemplates", {});
-    const sel = $("tplSelect");
-    sel.textContent = "";
-    Object.keys(all).forEach((name) => {
-      const o = document.createElement("option");
-      o.value = name;
-      o.textContent = `${name} (${Object.keys(all[name].fields).length} fields)`;
-      sel.appendChild(o);
+  // ----- review (used by auto, manual and edit) -----
+  let reviewItems = [];
+  let editingName = null;
+
+  function updateCount() {
+    const on = reviewItems.filter((i) => i.checked).length;
+    $("capCount").textContent = `${on} / ${reviewItems.length} field select. Price, SKU, stock, weight, dimensions, size aur photo default mein off hain, kyunki ye har product par alag hote hain.`;
+  }
+  function renderReview() {
+    const box = $("capList");
+    box.textContent = "";
+    reviewItems.forEach((it) => {
+      const row = document.createElement("label");
+      row.className = "fieldrow";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = it.checked;
+      cb.addEventListener("change", () => { it.checked = cb.checked; updateCount(); });
+      const txt = document.createElement("div");
+      const a = document.createElement("div"); a.className = "fl"; a.textContent = it.label;
+      const b = document.createElement("div"); b.className = "fv"; b.textContent = it.value || "(khali)";
+      txt.append(a, b);
+      row.append(cb, txt);
+      box.appendChild(row);
     });
-    if (selectName) sel.value = selectName;
+    updateCount();
+  }
+  function openReview(items, name, editing = null) {
+    reviewItems = items;
+    editingName = editing;
+    $("tplName").value = name || "";
+    renderReview();
+    $("capPanel").style.display = "block";
+  }
+  function closeReview() {
+    reviewItems = [];
+    editingName = null;
+    $("capPanel").style.display = "none";
   }
 
-  $("btnCapture").addEventListener("click", async () => {
+  $("btnCancelCap").addEventListener("click", () => { closeReview(); setCap("Cancel hua."); });
+
+  $("btnSaveTpl").addEventListener("click", async () => {
     const name = $("tplName").value.trim();
-    if (!name) return ($("capMsg").textContent = "Pehle template ka naam dein.");
-    const fields = {};
-    let count = 0;
-    visibleFields().forEach((el) => {
-      const key = norm(labelOf(el));
-      const val = el.tagName === "SELECT" ? (el.options[el.selectedIndex] || {}).text : el.value;
-      if (key && val && val.trim() !== "" && !(el.tagName === "SELECT" && el.selectedIndex <= 0)) {
-        fields[key] = val;
-        count++;
-      }
-    });
+    if (!name) return setCap("Template ka naam dein.");
+    const chosen = reviewItems.filter((i) => i.checked);
+    if (!chosen.length) return setCap("Kam se kam ek field select karein.");
     const all = await store.get("maTemplates", {});
-    all[name] = { savedAt: Date.now(), fields };
+    if (all[name] && name !== editingName && !confirm(`"${name}" pehle se hai. Overwrite karein?`)) return;
+    if (editingName && editingName !== name) delete all[editingName];
+    const fields = {}, labels = {};
+    chosen.forEach((i) => { fields[i.key] = i.value; labels[i.key] = i.label; });
+    all[name] = { savedAt: Date.now(), fields, labels };
     await store.set("maTemplates", all);
-    await refreshTemplates(name);
-    $("capMsg").textContent = `"${name}" save hua, ${count} fields ke saath.`;
-    log(`Captured template "${name}" (${count} fields)`);
+    closeReview();
+    await renderTemplates();
+    setCap(`"${name}" save hua (${chosen.length} fields).`);
+    log(`Saved template "${name}" (${chosen.length} fields)`);
   });
 
-  $("btnAutofill").addEventListener("click", async () => {
-    const name = $("tplSelect").value;
-    const all = await store.get("maTemplates", {});
-    if (!name || !all[name]) return ($("capMsg").textContent = "Pehle template chunein.");
-    const { fields } = all[name];
-    let filled = 0;
-    const missed = [];
+  // ----- auto capture -----
+  $("btnAuto").addEventListener("click", () => {
+    const items = [];
+    const seen = new Set();
+    visibleFields().forEach((el) => {
+      const label = labelOf(el);
+      const key = norm(label);
+      if (!key || seen.has(key) || !hasValue(el)) return;
+      seen.add(key);
+      items.push({ key, label, value: readValue(el), checked: !OFF_BY_DEFAULT.test(label) });
+    });
+    if (!items.length) return setCap("Form mein bhara hua koi field nahi mila. Pehle form bharein.");
+    openReview(items, "", null);
+    setCap(`${items.length} fields mile. Select karke Save karein.`);
+  });
+
+  // ----- manual capture (tap fields) -----
+  let manualOn = false;
+  const picked = new Set();
+  const pickStyle = document.createElement("style");
+  pickStyle.textContent = ".ma-picked{outline:3px solid #15803d !important;outline-offset:2px !important}";
+  document.documentElement.appendChild(pickStyle);
+  const MANUAL_EVENTS = ["pointerdown", "mousedown", "mouseup"];
+
+  const fieldAt = (e) => {
+    const t = e.target;
+    if (!t || !t.closest || t.closest("#ma-host")) return null;
+    return t.closest("input, select, textarea");
+  };
+  function blockEvent(e) {
+    if (manualOn && fieldAt(e)) { e.preventDefault(); e.stopPropagation(); }
+  }
+  function onManualClick(e) {
+    if (!manualOn) return;
+    const el = fieldAt(e);
+    if (!el || SKIP_TYPES.includes((el.type || "").toLowerCase())) return;
+    e.preventDefault(); e.stopPropagation();
+    if (picked.has(el)) { picked.delete(el); el.classList.remove("ma-picked"); }
+    else { picked.add(el); el.classList.add("ma-picked"); }
+    setCap(`${picked.size} field select hue. Done dabayein.`);
+  }
+  function startManual() {
+    closeReview();
+    manualOn = true;
+    picked.clear();
+    MANUAL_EVENTS.forEach((t) => document.addEventListener(t, blockEvent, true));
+    document.addEventListener("click", onManualClick, true);
+    $("manualBar").style.display = "block";
+    setCap("Manual mode on. Fields par click karke select karein.");
+  }
+  function stopManual() {
+    manualOn = false;
+    MANUAL_EVENTS.forEach((t) => document.removeEventListener(t, blockEvent, true));
+    document.removeEventListener("click", onManualClick, true);
+    $("manualBar").style.display = "none";
+    picked.forEach((el) => el.classList.remove("ma-picked"));
+    picked.clear();
+  }
+  $("btnManual").addEventListener("click", startManual);
+  $("btnManualCancel").addEventListener("click", () => { stopManual(); setCap("Manual capture cancel hua."); });
+  $("btnManualDone").addEventListener("click", () => {
+    const items = [];
+    const seen = new Set();
+    picked.forEach((el) => {
+      const label = labelOf(el);
+      const key = norm(label);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      items.push({ key, label, value: readValue(el), checked: true });
+    });
+    stopManual();
+    if (!items.length) return setCap("Koi field select nahi hua.");
+    openReview(items, "", null);
+    setCap(`${items.length} fields select hue. Save karein.`);
+  });
+
+  // ----- plan (what Fill will do) -----
+  function planFor(fields, labels, overwrite) {
+    const plan = [];
+    const used = new Set();
     visibleFields().forEach((el) => {
       const key = norm(labelOf(el));
-      if (!key || !(key in fields)) return;
-      if (el.tagName !== "SELECT" && el.value && el.value.trim() !== "") return; // don't overwrite
-      if (setValue(el, fields[key])) filled++;
-      else missed.push(labelOf(el));
+      if (!key || !(key in fields) || used.has(key)) return;
+      used.add(key);
+      const want = String(fields[key] == null ? "" : fields[key]);
+      const current = readValue(el);
+      const label = labels[key] || key;
+      let status;
+      if (!want.trim()) status = "empty";
+      else if (norm(current) === norm(want)) status = "same";
+      else if (hasValue(el) && !overwrite) status = "skip-has-value";
+      else if (el.tagName === "SELECT" && ![...el.options].some((o) => norm(o.text) === norm(want))) status = "no-option";
+      else status = "fill";
+      plan.push({ el, key, label, want, status });
     });
-    const notFound = Object.keys(fields).length - filled - missed.length;
-    $("capMsg").textContent = `${filled} fields bhare. ${notFound} template fields match nahi hue, ${missed.length} dropdown options nahi mile. Submit se pehle check karein.`;
-    log(`Autofill "${name}": filled ${filled}, unmatched ${notFound}, missed options: ${missed.join(", ") || "none"}`);
-  });
+    const missing = Object.keys(fields).filter((k) => !used.has(k)).map((k) => labels[k] || k);
+    return { plan, missing };
+  }
 
-  $("btnDeleteTpl").addEventListener("click", async () => {
-    const name = $("tplSelect").value;
-    if (!name) return;
+  const STATUS_TEXT = {
+    fill: "bharega",
+    filled: "✓ bhar gaya",
+    same: "✓ pehle se same",
+    "skip-has-value": "↷ pehle se bhara, skip",
+    "no-option": "✗ dropdown mein option nahi mila",
+    empty: "– template mein value khali",
+    missing: "✗ form par ye field nahi mila"
+  };
+
+  function showPlan(plan, missing, headline) {
+    const box = $("planBox");
+    box.textContent = "";
+    box.style.display = "block";
+    const h = document.createElement("div");
+    h.style.fontWeight = "600";
+    h.textContent = headline;
+    box.appendChild(h);
+    plan.forEach((p) => {
+      const line = document.createElement("div");
+      line.className = "line";
+      line.textContent = `${p.label}: ${p.want || "(khali)"}  →  ${STATUS_TEXT[p.status] || p.status}`;
+      box.appendChild(line);
+    });
+    missing.forEach((lbl) => {
+      const line = document.createElement("div");
+      line.className = "line";
+      line.textContent = `${lbl}  →  ${STATUS_TEXT.missing}`;
+      box.appendChild(line);
+    });
+  }
+
+  // ----- template actions -----
+  async function previewTemplate(name) {
+    const all = await store.get("maTemplates", {});
+    const t = all[name];
+    if (!t) return;
+    const { plan, missing } = planFor(t.fields, t.labels || {}, $("capOverwrite").checked);
+    showPlan(plan, missing, `Preview "${name}": abhi kuch change nahi hua.`);
+    setCap("Preview ready. Fill dabayein to apply hoga.");
+  }
+
+  async function fillTemplate(name) {
+    const all = await store.get("maTemplates", {});
+    const t = all[name];
+    if (!t) return;
+    const { plan, missing } = planFor(t.fields, t.labels || {}, $("capOverwrite").checked);
+    let filled = 0;
+    plan.forEach((p) => {
+      if (p.status !== "fill") return;
+      if (setValue(p.el, p.want)) { p.status = "filled"; filled++; }
+      else p.status = "no-option";
+    });
+    const notFound = missing.length;
+    const skipped = plan.filter((p) => p.status === "skip-has-value").length;
+    showPlan(plan, missing, `"${name}" se ${filled} fields bhare, ${skipped} pehle se bhare the (skip), ${notFound} form par nahi mile. Submit se pehle check karein.`);
+    setCap("Fill ho gaya. Form check karke hi Submit karein.");
+    log(`Fill "${name}": filled ${filled}, skipped ${skipped}, missing ${notFound}`);
+  }
+
+  async function editTemplate(name) {
+    const all = await store.get("maTemplates", {});
+    const t = all[name];
+    if (!t) return;
+    const items = Object.keys(t.fields).map((k) => ({
+      key: k,
+      label: (t.labels || {})[k] || k,
+      value: t.fields[k],
+      checked: true
+    }));
+    openReview(items, name, name);
+    setCap(`"${name}" edit karein, phir Save karein.`);
+  }
+
+  async function deleteTemplate(name) {
+    if (!confirm(`"${name}" delete karein?`)) return;
     const all = await store.get("maTemplates", {});
     delete all[name];
     await store.set("maTemplates", all);
-    await refreshTemplates();
+    await renderTemplates();
+    setCap(`"${name}" delete hua.`);
     log(`Deleted template "${name}"`);
+  }
+
+  function btn(label, fn, cls) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    if (cls) b.className = cls;
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  async function renderTemplates() {
+    const all = await store.get("maTemplates", {});
+    const names = Object.keys(all).sort((a, b) => (all[b].savedAt || 0) - (all[a].savedAt || 0));
+    $("tplCount").textContent = String(names.length);
+    const box = $("tplList");
+    box.textContent = "";
+    if (!names.length) {
+      const m = document.createElement("div");
+      m.className = "muted";
+      m.textContent = "Abhi koi template nahi hai. Auto ya Manual capture se banayein.";
+      box.appendChild(m);
+      return;
+    }
+    names.forEach((name) => {
+      const t = all[name];
+      const n = Object.keys(t.fields || {}).length;
+      const row = document.createElement("div");
+      row.className = "tplrow";
+      const body = document.createElement("div");
+      body.className = "body";
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = name;
+      const sub = document.createElement("div");
+      sub.className = "sub";
+      sub.textContent = `${n} fields · ${new Date(t.savedAt || 0).toLocaleDateString("en-IN")}`;
+      body.append(title, sub);
+      const btns = document.createElement("div");
+      btns.className = "btns";
+      btns.append(
+        btn("Fill", () => fillTemplate(name), "apply"),
+        btn("Preview", () => previewTemplate(name)),
+        btn("Edit", () => editTemplate(name)),
+        btn("✕", () => deleteTemplate(name))
+      );
+      row.append(body, btns);
+      box.appendChild(row);
+    });
+  }
+
+  // ----- export / import -----
+  $("btnExport").addEventListener("click", async () => {
+    const all = await store.get("maTemplates", {});
+    const blob = new Blob([JSON.stringify(all, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "messo-autolist-templates.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    setCap("Templates export ho gaye.");
+  });
+  $("btnImport").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const incoming = JSON.parse(await f.text());
+      if (!incoming || typeof incoming !== "object") throw new Error("bad");
+      const all = await store.get("maTemplates", {});
+      let n = 0;
+      Object.entries(incoming).forEach(([name, t]) => {
+        if (t && t.fields && typeof t.fields === "object") { all[name] = t; n++; }
+      });
+      await store.set("maTemplates", all);
+      await renderTemplates();
+      setCap(`${n} templates import hue.`);
+    } catch (_) {
+      setCap("Ye file sahi templates JSON nahi hai.");
+    }
+    e.target.value = "";
   });
 
   // =========================================================
@@ -492,7 +782,7 @@
         })
       )
     );
-    await refreshTemplates();
+    await renderTemplates();
     log("Messo Automation ready");
   })();
 })();

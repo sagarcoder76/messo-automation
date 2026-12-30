@@ -32,6 +32,15 @@ Upload the zip at the Chrome Web Store Developer Dashboard (one-time developer r
 3. For each variant, `content-panel.js` assigns the file to the form's `<input type="file">` and fires `input`/`change`, then waits for the shipping figure to change and settle.
 4. Results are ranked by shipping (lowest first). Ties go to the lower **QC risk** (tighter crops get a higher risk number because Meesho image QC can reject them).
 
+### Autolist (v1.0.3)
+
+- **Auto capture:** scans the whole filled form and lets you choose which fields to save.
+- **Manual capture:** tap fields on the form to pick them. The form controls are paused while this mode is on.
+- Price, SKU, stock, weight, dimensions, size and photo fields are **off by default**, because they differ per product. Turn them on only when they really are the same for the next product.
+- **Preview** shows what Fill will change before it changes anything. Fill skips fields that already have a value, unless "overwrite" is ticked.
+- **Edit**, **Delete**, and **Export / Import JSON** for templates (backup and transfer between computers).
+- Limit: custom dropdowns that are not standard `<select>` elements are not captured yet. Some sites also need a manual refresh after Fill.
+
 ### Shipping check (v1.0.2)
 
 - Generate 6, 10 or 20 variations (aspect 1:1, 4:5, 3:4, 5:4, 2:3; margin 3–14%; optional trim; white or off-white background).
